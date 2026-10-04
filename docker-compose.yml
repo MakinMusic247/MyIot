@@ -1,0 +1,77 @@
+services:
+  web:
+      image: nginx
+      container_name: myiot-nginx
+      volumes:
+        - ./nginx/nginx.conf:/tmp/nginx.conf
+      environment: 
+        - PYTHON_SERVER_ADDR=backend:8000  
+      command: /bin/bash -c "envsubst < /tmp/nginx.conf > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'" 
+      ports:
+        - 80:80
+      networks:
+      - frontend
+      depends_on:
+        - backend
+
+  postgres-db:
+    image: postgres:18
+    container_name: myiot-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: sampleuser
+      POSTGRES_PASSWORD: samplepassword
+      POSTGRES_DB: myiot_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sampleuser -d myiot_db"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432" #"9999:5432"  # Map container port 5432 to host port 5432
+    networks:
+      - backend
+    volumes:
+      - pgdata:/var/lib/postgresql 
+ 
+
+  backend:
+    build:
+      context: ./backend
+      # target: builder
+    container_name: myiot-backend
+    environment:
+      PORT: 8000
+      PG_DATABASE_URL: "postgresql+psycopg2://sampleuser:samplepassword@postgres-db:5432/myiot_db"
+    ports:
+      - '8000:8000'
+    networks:
+      - frontend
+      - backend
+    restart: unless-stopped
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+
+
+  adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8080:8080
+
+
+# Create persistant storage for the databases when they are not running
+volumes:
+  pgdata:
+
+
+# Configure a custom docker network to isolate layers of the application (separatepublic facing traffic from the database)
+# More information here: https://docs.docker.com/compose/how-tos/networking/ 
+networks:
+  frontend:
+    driver: bridge
+    # external: true
+  backend:
+    driver: bridge
+    internal: true
