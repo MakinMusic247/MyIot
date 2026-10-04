@@ -4,4 +4,5 @@ psycopg2-binary
 sqlalchemy
 pydantic
 alembic
+paho-mqtt
 # sqlmodel

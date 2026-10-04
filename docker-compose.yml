@@ -15,7 +15,7 @@ services:
         - backend
 
   postgres-db:
-    image: postgres:18
+    image: timescale/timescaledb:latest-pg17 #postgres:18
     container_name: myiot-postgres
     restart: always
     environment:
@@ -35,6 +35,22 @@ services:
       - pgdata:/var/lib/postgresql 
  
 
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    # build:
+    #   context: ./mosquitto
+    ports:
+      - "1883:1883"   # Default MQTT port
+      - "9001:9001"   # MQTT over WebSockets
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+      - mosquitto_data:/mosquitto/data
+    restart: unless-stopped
+    networks:
+      - frontend
+
+
   backend:
     build:
       context: ./backend
@@ -43,6 +59,8 @@ services:
     environment:
       PORT: 8000
       PG_DATABASE_URL: "postgresql+psycopg2://sampleuser:samplepassword@postgres-db:5432/myiot_db"
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
     ports:
       - '8000:8000'
     networks:
@@ -59,11 +77,15 @@ services:
     restart: always
     ports:
       - 8080:8080
+    networks:
+      - frontend
+      - backend
 
 
 # Create persistant storage for the databases when they are not running
 volumes:
   pgdata:
+  mosquitto_data:
 
 
 # Configure a custom docker network to isolate layers of the application (separatepublic facing traffic from the database)

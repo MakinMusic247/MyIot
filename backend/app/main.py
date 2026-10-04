@@ -2,20 +2,38 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+import paho.mqtt.client as mqtt
+from contextlib import asynccontextmanager
 
 from app.core.database.database import SessionLocal
 from app.core.database.models import Device
 from app.core.database.schemas import DeviceCreate, DeviceUpdate, DeviceOut
+from app.core.connectivity.mqtt.mqtt_client import MQTTClient
 
 load_dotenv()
 
+
+# FastAPI lifespan - create and destroy resources
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    mqttc = MQTTClient(mqtt.CallbackAPIVersion.VERSION2, client_id="myiot-backend")
+    mqttc.start()
+    yield
+    # shutdown resources
+    mqttc.loop_stop()
+    mqttc.disconnect()
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="MyIoT Platform",
     description="Python FastAPI backend for IoT device management",
     version="1.0.0",
     docs_url="/docs", 
     redoc_url=None
 )
+
+
 
 # Dependency: Database session
 def get_db():
@@ -48,9 +66,9 @@ def create_device(payload: DeviceCreate, db: Session = Depends(get_db)):
     
     # Create new device
     device = Device(device_id=payload.device_id, name=payload.name)
-    db.add(device)        # Stage for INSERT
-    db.commit()         # Execute INSERT
-    db.refresh(device)    # Reload from DB (get auto-generated ID)
+    db.add(device)          # Stage for INSERT
+    db.commit()             # Execute INSERT
+    db.refresh(device)      # Reload from DB (get auto-generated ID)
     return device
 
 
