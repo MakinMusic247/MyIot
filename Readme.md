@@ -17,5 +17,5 @@ It is a docker based platform allowing you to deploy on your own network, connec
 ## Get started
 1.  Download docker
 2.  Clone the repository
-3.  Run cd '/path/to/MyIoT'
+3.  Run cd '/path/to/MyIoT/src'
 4.  docker-compose up -d --build

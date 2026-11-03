@@ -1,0 +1,43 @@
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+mosquitto/config/passwd
+ 
+# --- Runtime data (SQLite database + WAL files) ---
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+ 
+# --- VS Code ---
+.vscode/settings.json
+ 
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+ 
+# --- Node / React frontend ---
+node_modules/
+dist/
+ 
+# --- Logs and OS junk ---
+*.log
+.DS_Store
+Thumbs.db
+ 
+# --- ESP-IDF firmware ---
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.defaults.local
+main/secrets.h
+dependencies.lock
