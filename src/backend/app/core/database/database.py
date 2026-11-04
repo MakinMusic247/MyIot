@@ -7,13 +7,30 @@ import os
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
+from sqlalchemy.engine import make_url
 
 load_dotenv()
-DATABASE_URL = os.getenv("PG_DATABASE_URL")
+
+# check which database is being used - if 'PG_DATABASE_URL' --> using Postgres, 'DATABASE_URL' --> using SQLite
+DATABASE_URL = os.getenv("PG_DATABASE_URL") or os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is not set")
 
 class Base(DeclarativeBase):
     """Base class for all SQLAlchemy models."""
     pass
+
+
+# determine which database is being used. Default to SQLite
+IS_POSTGRES = False
+IS_SQLITE = True
+url = make_url(DATABASE_URL)
+BACKEND = url.get_backend_name()
+if BACKEND == "postgresql":
+    IS_SQLITE = False
+    IS_POSTGRES = True
+
+
 
 # Create database engine (manages connection pool)
 engine = create_engine(

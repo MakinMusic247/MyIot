@@ -15,7 +15,8 @@ It is a docker based platform allowing you to deploy on your own network, connec
 *   frontend: IoT device dasboard
 
 ## Get started
-1.  Download docker
+1.  Install docker and git
 2.  Clone the repository
 3.  Run cd '/path/to/MyIoT/src'
+4.  Add the MQTT .env file nano ~/myiot/.env
 4.  docker-compose up -d --build
