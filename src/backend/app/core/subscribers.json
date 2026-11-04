@@ -1,0 +1,33 @@
+{
+    "subscribers": [
+
+        {
+            "name": "Humidity Threshold Alert",
+            "event": "humidity",
+            "action": {
+                "action_type": "alert",
+                "action_message": "Alert - humidity exceeds threshold",
+                "value_type": "threshold",
+                "value_comparator": ">",
+                "value": 65,
+                "window_type": "none",
+                "window_size": 1
+            }
+        },
+
+        {
+            "name": "Average Humidity Threshold Alert",
+            "event": "humidity",
+            "action": {
+                "action_type": "alert",
+                "action_message": "Alert - average humidity exceeds threshold",
+                "value_type": "threshold",
+                "value_comparator": ">",
+                "value": 60,
+                "window_type": "rolling_average",
+                "window_size": 10
+            }
+        }
+
+    ]
+}
