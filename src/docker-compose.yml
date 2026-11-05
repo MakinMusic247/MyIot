@@ -58,7 +58,7 @@ services:
     container_name: myiot-backend
     environment:
       PORT: 8000
-      PG_DATABASE_URL: "postgresql+psycopg2://sampleuser:samplepassword@postgres-db:5432/myiot_db"
+      DATABASE_URL: "postgresql+psycopg2://sampleuser:samplepassword@postgres-db:5432/myiot_db"
       MQTT_HOST: mosquitto
       MQTT_PORT: 1883
       MQTT_USERNAME: ${MQTT_USERNAME}

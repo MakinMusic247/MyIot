@@ -11,8 +11,8 @@ from sqlalchemy.engine import make_url
 
 load_dotenv()
 
-# check which database is being used - if 'PG_DATABASE_URL' --> using Postgres, 'DATABASE_URL' --> using SQLite
-DATABASE_URL = os.getenv("PG_DATABASE_URL") or os.getenv("DATABASE_URL")
+# Get the database url (from the docker-compose environment variable)
+DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL is not set")
 

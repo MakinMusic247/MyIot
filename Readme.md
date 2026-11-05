@@ -29,7 +29,7 @@ It is a docker based platform allowing you to deploy on your own network, connec
 *   Create a passwd file for mosquitto (MyIot/src/mosquitto/passwd) with the format "MQTT_USERNAME:MQTT_PASSWORD". Replace with your generated username and password from the previous step
 <br></br>
 4.  Run the application
-*   *docker compose -f docker-compose.yml up -d --build* or *docker compose -f docker-compose.minimal.yml up -d --build*
+*   *docker compose -f docker-compose.yml up -d --build* or *docker compose -f docker-compose.lite.yml up -d --build*
 *   docker-compose.yml: main build with nginx, Mosquitto, FastAPI backend, PostgreSQL, Adminer, frontend
 *   docker-compose.minimal.yml: lightweight build with nginx, Mosquitto, FastAPI backend (SQLite database), frontend
 
