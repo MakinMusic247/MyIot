@@ -1,13 +1,27 @@
 # # syntax = docker/dockerfile:1.4
 
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.11-slim AS builder
+# FROM tiangolo/uvicorn-gunicorn-fastapi:python3.11-slim AS builder
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    postgresql-client \
-    && rm -rf /var/lib/apt/lists/*
+# LITE flag: build the app with minimal dependencices
+ARG LITE = false
+
+# install postgres client if not LITE version
+RUN if [ "$LITE" != "true" ]; then \
+      apt-get update \
+      && apt-get install -y --no-install-recommends postgresql-client \
+      && rm -rf /var/lib/apt/lists/*; \
+    fi
+
+# # Install system dependencies
+# RUN apt-get update && apt-get install -y \
+#     postgresql-client \
+#     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
 COPY requirements.txt .

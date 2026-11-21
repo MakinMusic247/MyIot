@@ -30,6 +30,7 @@ class MQTTClient(mqtt.Client):
 
     def on_message(self, mqttc, obj, msg):
         print(msg.topic+" "+str(msg.qos)+" "+str(msg.payload))
+        # TODO: split message by sub topic and trigger actions
 
     def on_publish(self, mqttc, obj, mid, reason_codes, properties):
         print("mid: "+str(mid))
