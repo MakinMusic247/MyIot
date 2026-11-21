@@ -52,7 +52,7 @@ services:
       MQTT_USERNAME: ${MQTT_USERNAME}
       MQTT_PASSWORD: ${MQTT_PASSWORD}
     args:
-        LITE: "true" # flag for lite build
+      LITE: "true" # flag for lite build
     volumes:
       - ./data:/data
     ports:

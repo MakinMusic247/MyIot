@@ -64,7 +64,7 @@ services:
       MQTT_USERNAME: ${MQTT_USERNAME}
       MQTT_PASSWORD: ${MQTT_PASSWORD}
     args:
-        LITE: "false" # flag for lite build
+      LITE: "false" # flag for lite build
     ports:
       - '8000:8000'
     networks:
