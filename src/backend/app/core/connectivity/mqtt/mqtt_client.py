@@ -13,7 +13,10 @@ import os
 # TOPIC = '/devices'
 BROKER_HOST = os.environ.get("MQTT_HOST", "mosquitto")
 BROKER_PORT = int(os.environ.get("MQTT_PORT", "1883"))
-TOPIC = "devices/+/telemetry"
+TOPIC = "devices/#" # receive any message in the /devices topic (e.g. devices/<id>/hello, devices/<id>/humidity)
+USERNAME = os.environ.get("MQTT_USERNAME", "sensors")
+PASSWORD = os.environ.get("MQTT_PASSWORD", "change-me")
+
 
 
 class MQTTClient(mqtt.Client):
@@ -38,6 +41,12 @@ class MQTTClient(mqtt.Client):
     def start(self):
         self.connect_async(BROKER_HOST, BROKER_PORT, keepalive=60)
         self.loop_start()
+
+
+    # set the username and password
+    def setup(self):
+        self.username_pw_set(USERNAME, PASSWORD)
+    
 
     # def on_log(self, mqttc, obj, level, string):
     #     print(string)

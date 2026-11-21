@@ -1,5 +1,5 @@
 # Minimal MyIoT build - for resource constrained devices like Raspberry Pi
-# Run:  docker compose -f docker-compose.minimal.yml up -d --build
+# Run:  docker compose -f docker-compose.lite.yml up -d --build
 
 x-logging: &default-logging
   driver: json-file
