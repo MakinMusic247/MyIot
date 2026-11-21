@@ -54,6 +54,8 @@ services:
   backend:
     build:
       context: ./backend
+      args:
+        LITE: "false" # flag for lite build
       # target: builder
     container_name: myiot-backend
     environment:
@@ -63,8 +65,6 @@ services:
       MQTT_PORT: 1883
       MQTT_USERNAME: ${MQTT_USERNAME}
       MQTT_PASSWORD: ${MQTT_PASSWORD}
-    args:
-      LITE: "false" # flag for lite build
     ports:
       - '8000:8000'
     networks:
