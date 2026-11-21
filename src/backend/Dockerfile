@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # LITE flag: build the app with minimal dependencices
-ARG LITE = false
+ARG LITE=false
 
 # install postgres client if not LITE version
 RUN if [ "$LITE" != "true" ]; then \
