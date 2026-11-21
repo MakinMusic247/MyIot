@@ -43,7 +43,7 @@ services:
     build:
       context: ./backend
       args:
-      LITE: "true" # flag for lite build
+        LITE: "true" # flag for lite build
     container_name: myiot-backend
     restart: unless-stopped
     environment:
