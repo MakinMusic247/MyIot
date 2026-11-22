@@ -6,3 +6,4 @@ pydantic
 alembic
 paho-mqtt
 # sqlmodel
+python-dotenv
