@@ -17,6 +17,7 @@ load_dotenv()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     mqttc = MQTTClient(mqtt.CallbackAPIVersion.VERSION2, client_id="myiot-backend")
+    mqttc.setup()
     mqttc.start()
     yield
     # shutdown resources

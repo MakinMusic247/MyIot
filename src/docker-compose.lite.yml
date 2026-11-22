@@ -17,7 +17,7 @@ services:
         - ./nginx/nginx.conf:/etc/nginx/templates/default.conf.template:ro
       environment: 
         - PYTHON_SERVER_ADDR=backend:8000  
-      command: /bin/bash -c "envsubst < /tmp/nginx.conf > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'" 
+      # command: /bin/bash -c "envsubst < /tmp/nginx.conf > /etc/nginx/conf.d/default.conf && nginx -g 'daemon off;'" 
       ports:
         - 80:80
       depends_on:
