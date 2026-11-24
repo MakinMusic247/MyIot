@@ -22,8 +22,8 @@ services:
     environment:
       - PYTHON_SERVER_ADDR=backend:8000
       - NODE_ENV=production
-    networks:
-      - frontend
+    # networks:
+    #   - frontend
     depends_on:
       - backend
     
