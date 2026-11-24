@@ -14,12 +14,19 @@ services:
   web:
     container_name: myiot-web
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: ./frontend/my-iot-dashboard
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/templates/default.conf.template:ro
     ports:
       - 80:80
     environment:
+      - PYTHON_SERVER_ADDR=backend:8000
       - NODE_ENV=production
+    networks:
+      - frontend
+    depends_on:
+      - backend
+    
 
   # web:
   #     image: nginx:alpine
