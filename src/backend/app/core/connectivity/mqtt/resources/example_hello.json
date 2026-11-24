@@ -1,0 +1,6 @@
+{
+    "id": "{device id}",
+    "ver": "{device version}",
+    "sensors": [ "{sensor name}" ],
+    "ip": "{device ip}"
+}

@@ -1,0 +1,6 @@
+{
+    "id": "{device id}",
+    "val": "{sensor raw value}",
+    "ts": [ "{timestamp}" ],
+    "unit": "{unit type (e.g. degrees)}"
+}

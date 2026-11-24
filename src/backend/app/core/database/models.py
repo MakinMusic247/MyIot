@@ -28,8 +28,9 @@ class Telemetry(Base):
 
     time = Column(DateTime(timezone=True), nullable=False) # time of the data
     device_id = Column(String(255), nullable=False) # unique device id
-    metric = Column(String(100), nullable=False) # type of metric (e.g. temperature, )
+    metric = Column(String(100), nullable=False) # type of metric (e.g. temperature, humidity)
     value = Column(Float, nullable=False)
+    unit = Column(String(20), nullable=True)
 
     # want to query by time/device/metric type - set these as indexes
     __table_args__ = (

@@ -46,7 +46,9 @@ class MQTTClient(mqtt.Client):
 
     # set the username and password
     def setup(self):
-        self.username_pw_set(USERNAME, PASSWORD)
+        if USERNAME and PASSWORD:
+            self.username_pw_set(USERNAME, PASSWORD)
+        print("Username and password not set")
     
 
     # def on_log(self, mqttc, obj, level, string):
