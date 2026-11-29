@@ -1,0 +1,13 @@
+# Container registry for pushing/pulling container images
+# Useful for resource constrained devices like Raspberry Pi. 
+# Host the container regsitry on the pi (run once):
+#   docker compose -f docker-compose.registry.yml up -d
+
+services:
+  registry:
+    image: registry:2
+    container_name: myiot-registry
+    restart: unless-stopped
+    ports: ["5000:5000"]
+    volumes: ["./registry:/var/lib/registry"]
+    mem_limit: 64m

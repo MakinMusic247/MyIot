@@ -1,0 +1,67 @@
+# Minimal MyIoT build - for resource constrained devices like Raspberry Pi
+# Uses a container registry (docker-compose.registry.yml) so that container images can be built on devices with faster build times.
+# Run:  docker compose -f docker-compose.pi.yml up -d --build
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "5m"   # limit the container logs
+    max-file: "2"
+
+
+services:
+
+  # web: the nginx web server. Delivers static files for UI
+  web:
+    image: localhost:5000/myiot-web:latest
+    container_name: myiot-web
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - 80:80
+    environment:
+      - PYTHON_SERVER_ADDR=backend:8000
+      - NODE_ENV=production
+    depends_on:
+      - backend
+    mem_limit: 64m
+    logging: *default-logging
+ 
+
+  # Mosquitto MQTT broker. Routes messages from IoT devices to the backend
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"   # Default MQTT port
+      - "9001:9001"   # MQTT over WebSockets
+    volumes:
+      - ./mosquitto/config:/mosquitto/config:ro
+    mem_limit: 64m
+    logging: *default-logging
+
+
+  # Python FastAPI backend
+  backend:
+    image: localhost:5000/myiot-backend:lite
+    container_name: myiot-backend
+    restart: unless-stopped
+    environment:
+      PORT: 8000
+      DATABASE_URL: sqlite:////data/myiot.db
+      MQTT_HOST: mosquitto
+      MQTT_PORT: 1883
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:8000:8000"   # localhost only, accessed externally via nginx
+    depends_on:
+      - mosquitto
+    mem_limit: 192m
+    logging: *default-logging
+
+
