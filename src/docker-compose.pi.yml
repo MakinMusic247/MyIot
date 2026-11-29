@@ -13,7 +13,7 @@ services:
 
   # web: the nginx web server. Delivers static files for UI
   web:
-    image: myiot-web:latest
+    image: localhost:5000/myiot-web:latest
     container_name: myiot-web
     restart: unless-stopped
     volumes:
@@ -45,7 +45,7 @@ services:
 
   # Python FastAPI backend
   backend:
-    image: myiot-backend:lite
+    image: localhost:5000/myiot-backend:lite
     container_name: myiot-backend
     restart: unless-stopped
     environment:
