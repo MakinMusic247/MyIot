@@ -1,0 +1,1 @@
+export { sidebarCustomizations } from './sidebar';
