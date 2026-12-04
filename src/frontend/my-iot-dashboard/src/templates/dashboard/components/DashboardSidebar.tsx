@@ -9,7 +9,7 @@ import Toolbar from '@mui/material/Toolbar';
 import type {} from '@mui/material/themeCssVarsAugmentation';
 import PersonIcon from '@mui/icons-material/Person';
 import BarChartIcon from '@mui/icons-material/BarChart';
-import DescriptionIcon from '@mui/icons-material/Description';
+import DevicesOther from '@mui/icons-material/DevicesOther'
 import LayersIcon from '@mui/icons-material/Layers';
 import { matchPath, useLocation } from 'react-router';
 import DashboardSidebarContext from '../context/DashboardSidebarContext';
@@ -156,7 +156,7 @@ export default function DashboardSidebar({
             <DashboardSidebarPageItem
               id="overview"
               title="Overview"
-              icon={<PersonIcon />}
+              icon={<BarChartIcon />}
               href="/overview"
               selected={!!matchPath('/overview/*', pathname) || pathname === '/'}
             />
@@ -200,9 +200,16 @@ export default function DashboardSidebar({
             <DashboardSidebarPageItem
               id="devices"
               title="Devices"
-              icon={<LayersIcon />}
+              icon={<DevicesOther />}
               href="/devices"
               selected={!!matchPath('/devices', pathname)}
+            />
+            <DashboardSidebarPageItem
+              id="rooms"
+              title="Rooms"
+              icon={<LayersIcon />}
+              href="/rooms"
+              selected={!!matchPath('/rooms', pathname)}
             />
           </List>
         </Box>

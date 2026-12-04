@@ -1,16 +1,20 @@
 import os
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Request
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 import paho.mqtt.client as mqtt
 from contextlib import asynccontextmanager
+import asyncio
+import uuid
 
 from app.core.database.database import SessionLocal
 from app.core.database.models import Device
-from app.core.database.schemas import DeviceCreate, DeviceUpdate, DeviceOut
+from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, Telemetry, Action
 from app.core.connectivity.mqtt.mqtt_client import MQTTClient
 
 load_dotenv()
+
 
 
 # FastAPI lifespan - create and destroy resources
@@ -52,8 +56,42 @@ def hello_world():
 
 
 
-@app.post("/devices", response_model=DeviceOut, status_code=status.HTTP_201_CREATED)
-def create_device(payload: DeviceCreate, db: Session = Depends(get_db)):
+#######################################################################################################
+# Server-sent events (for telemetry streaming to frontend)
+clients = [] # keep a list of all clients connected to the backend
+
+@app.get("/stream")
+async def stream(request: Request):
+    """ subscribe to telemetry stream SSEs """
+    queue = asyncio.Queue()
+    clients.append(queue) # add a new client
+
+    async def event_stream():
+        try:
+            while True:
+                data = await queue.get()
+                yield f"data: {data}\n\n"
+        except asyncio.CancelledError:
+            clients.remove(queue)
+
+    return StreamingResponse(event_stream())
+
+
+@app.post("/broadcast")
+async def broadcast_event():
+    """ Broadcast a test event to add to the SSE stream """
+    message = f"Broadcast {uuid.uuid4()}"
+    for client in clients:
+        await client.put(message)
+    return {"status": "broadcasted", "message": message}
+
+
+
+#######################################################################################################
+# Device CRUD endpoints
+
+@app.post("/devices", response_model=DeviceOutDTO, status_code=status.HTTP_201_CREATED)
+def create_device(payload: DeviceCreateDTO, db: Session = Depends(get_db)):
     # Check for duplicates
     existing = db.query(Device).filter(
         (Device.name == payload.name) | (Device.device_id == payload.device_id)
@@ -73,12 +111,12 @@ def create_device(payload: DeviceCreate, db: Session = Depends(get_db)):
     return device
 
 
-@app.get("/devices", response_model=list[DeviceOut])
+@app.get("/devices", response_model=list[DeviceOutDTO])
 def list_devices(db: Session = Depends(get_db)):
     return db.query(Device).order_by(Device.id.asc()).all()
 
 
-@app.get("devices/{device_id}", response_model=DeviceOut)
+@app.get("devices/{device_id}", response_model=DeviceOutDTO)
 def get_device(device_id: str, db: Session = Depends(get_db)):
     device = db.get(Device, device_id)  # Fast lookup by primary key
     if not device:
@@ -86,8 +124,8 @@ def get_device(device_id: str, db: Session = Depends(get_db)):
     return device
 
 
-@app.put("/devices/{device_id}", response_model=DeviceOut)
-def update_device(device_id: str, payload: DeviceUpdate, db: Session = Depends(get_db)):
+@app.put("/devices/{device_id}", response_model=DeviceOutDTO)
+def update_device(device_id: str, payload: DeviceUpdateDTO, db: Session = Depends(get_db)):
     device = db.get(Device, device_id)
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")

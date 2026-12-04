@@ -1,6 +1,19 @@
 {
-    "id": "{device id}",
-    "ver": "{device version}",
-    "sensors": [ "{sensor name}" ],
-    "ip": "{device ip}"
+    "id": "0",
+    "ver": "1",
+    "type": "input",
+    "inputs": [ 
+        {
+            "sensor": "DHT22",
+            "metric": "Temperature",
+            "unit": "°C"
+        },
+        {
+            "sensor": "DHT22",
+            "metric": "Humidity",
+            "unit": "%"
+        }
+    ],
+    "outputs": [],
+    "ip": "192.168.x.x"
 }

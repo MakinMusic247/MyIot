@@ -1,18 +1,16 @@
 import { useState } from 'react'
 import { createHashRouter, RouterProvider } from 'react-router';
 
-// Import assets
-// import heroImg from './assets/hero.png'
-// import reactLogo from './assets/react.svg'
-// import viteLogo from './assets/vite.svg'
-
 // Import components
 import OverviewPage from './pages/OverviewPage'
 import DevicesPage from './pages/DevicesPage'
 import DeviceShow from './features/devices/DeviceShow';
 import DeviceEdit from './features/devices/DeviceEdit';
 import DeviceForm from './features/devices/DeviceForm';
-// import { MyButton } from './components/Button'
+import RoomsPage from './pages/RoomsPage'
+import RoomShow from './features/rooms/RoomShow';
+import RoomEdit from './features/rooms/RoomEdit';
+import RoomForm from './features/rooms/RoomForm';
 
 // import dashboard template
 import CssBaseline from '@mui/material/CssBaseline';
@@ -22,6 +20,7 @@ import { sidebarCustomizations } from './templates/dashboard/theme/customization
 import NotificationsProvider from './templates/dashboard/hooks/useNotifications/NotificationsProvider';
 import DialogsProvider from './templates/dashboard/hooks/useDialogs/DialogsProvider';
 import DeviceCreate from './features/devices/DeviceCreate';
+import RoomCreate from './features/rooms/RoomCreate';
 
 
 // import './App.css'
@@ -51,6 +50,22 @@ const router = createHashRouter([
       {
         path: '/devices/:deviceId/edit',
         Component: DeviceEdit,
+      },
+      {
+        path: '/rooms',
+        Component: RoomsPage,
+      },
+      {
+        path: '/rooms/:roomId',
+        Component: RoomsPage,
+      },
+      {
+        path: '/rooms/new',
+        Component: RoomCreate,
+      },
+      {
+        path: '/rooms/:roomId/edit',
+        Component: RoomEdit,
       },
       // Fallback route for the example routes in dashboard sidebar items
       {

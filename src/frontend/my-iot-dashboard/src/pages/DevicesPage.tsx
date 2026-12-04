@@ -232,7 +232,7 @@ export default function DevicesList() {
         field: 'type',
         headerName: 'Type',
         type: 'singleSelect',
-        valueOptions: ['Sensor', 'Actuator', 'Sensor & Actuator'],
+        valueOptions: ['Input', 'Output', 'InputOutput'],
         width: 160,
       },
       { field: 'isActive', headerName: 'Active?', type: 'boolean' },

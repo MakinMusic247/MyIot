@@ -1,26 +1,102 @@
 '''
-    Object schemas for FastAPI / PostgreSQL
-    Reference: https://pub.towardsai.net/building-production-ready-apis-with-fastapi-sqlalchemy-and-alembic-a-complete-guide-a4656b7e700c?gi=c2e187413a1e
+    Object schemas for FastAPI. These are the classes that are published to the API swagger docs, while the classes for the database models are found in ./models
+    DTOs (Data Transfer Objects) are used to only expose the relevant properties for the GET/PUT/POST API requests
+    References: 
+        https://pub.towardsai.net/building-production-ready-apis-with-fastapi-sqlalchemy-and-alembic-a-complete-guide-a4656b7e700c?gi=c2e187413a1e
+        https://www.geeksforgeeks.org/python/sqlalchemy-mapping-python-classes/
 '''
 
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field, ConfigDict
+from enum import Enum
 
-class DeviceCreate(BaseModel):
-    """Schema for creating a user."""
-    name: str = Field(min_length=3, max_length=50)
-    device_id: str = Field(min_length=3, max_length=255)
 
-class DeviceUpdate(BaseModel):
-    """Schema for updating a user (all fields optional)."""
+#################################################################################################################
+# Device schemas
+
+class DeviceStatus(str, Enum):
+    """Status of IoT devices"""
+    PENDING = "pending"     # device has connected but not approved by user
+    ACTIVE = "active"       # device has connected and is approved
+    DELETED = "deleted"     # device is deleted
+
+
+class DeviceInput(BaseModel):
+    """Schema for a device's inputs (sensor, unit)"""
+    Sensor: str     # Name of the sensor (e.g. "DHT22")
+    Metric: str     # Type of measurement (e.g. "Temperature")
+    Unit: str       # Unit of measurement (e.g. "°C")    
+
+class DeviceOutput(BaseModel):
+    """Schema for a device's outputs (e.g. airconditioner remote control)"""
+    Ouput: str              # Name of the output (e.g. "Airconditioner")
+    actions: list[str]      # List of actions (e.g. "on", "off", "timer") 
+
+
+
+# class Device(BaseModel):
+#     """Schema for an IoT device connected to MyIot"""
+#     device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+#     name: str = Field(min_length=3, max_length=50)          # name of the device
+#     ip: str | None                                          # IP address of device
+#     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
+#     outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
+#     room: str | None = Field(min_length=3, max_length=100)  # room that the device is in 
+#     created_at: object                                      # datetime the device was first connected
+#     last_updated: object                                    # datetime the device was last connected
+#     is_active: bool                                         # if the device is currently connected        
+    
+
+# Device Data Transfer Objects (DTOs). Exposed in API swagger doc. Only expose properties that are needed by the API. Internal database schema (./models.py) are kept hidden
+
+class DeviceCreateDTO(BaseModel):
+    """Schema for creating a device."""
+    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    name: str = Field(min_length=3, max_length=50)          # name of the device
+    ip: str | None                                          # IP address of device
+    inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
+    outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
+    room: str | None = Field(min_length=3, max_length=100)  # room that the device is in 
+
+
+class DeviceUpdateDTO(BaseModel):
+    """Schema for updating a device (all fields optional)."""
     name: str | None = Field(default=None, min_length=3, max_length=50)
 
-class DeviceOut(BaseModel):
-    """Schema for user responses."""
-    id: int
-    username: str
-    created_at: object
-    is_active: bool
+
+class DeviceOutDTO(BaseModel):
+    """Schema for device responses."""
+    model_config = ConfigDict(from_attributes=True)         # Allows building the DTO from the base Device model
+
+    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    name: str = Field(min_length=3, max_length=50)          # name of the device
+    inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
+    outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
+    room: str | None = Field(min_length=3, max_length=100)  # room that the device is in 
+    created_at: object                                      # datetime the device was first connected
+    last_updated: object                                    # datetime the device was last connected
+    is_active: bool                                         # if the device is currently connected 
     
     class Config:
         from_attributes = True  # Allows creating from SQLAlchemy models
+
+
+
+#################################################################################################################
+# Telemetry schemas
+
+class Telemetry(BaseModel):
+    """Telemetry from an IoT device"""
+    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    time: object                                            # Datetime of telemetry
+    metrics: list[str]                                      # telemetry metrics (e.g. ["temperature", "humidity"])
+    values: list[str]                                       # telemetry values  (e.g. ["22.5", "63"])
+    units: list[str] | None                                 # telemetry units   (e.g. ["°C", "%"])
+
+
+class Action(BaseModel):
+    """Action to send to an IoT device"""
+    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    time: object                                            # Datetime of telemetry
+    name: str | None                                        # name of action to be performed (e.g. "on")
+    value: str | None                                       # value to send to the device (e.g. "1 hour")

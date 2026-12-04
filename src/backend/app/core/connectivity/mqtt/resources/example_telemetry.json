@@ -1,6 +1,19 @@
 {
     "id": "{device id}",
-    "val": "{sensor raw value}",
-    "ts": [ "{timestamp}" ],
-    "unit": "{unit type (e.g. degrees)}"
+    "data:": [ 
+        {
+            "ts": "2026-12-02T08:34:00Z",
+            "val": "27",
+            "sensor": "DHT22",
+            "metric": "Temperature",
+            "unit": "°C"
+        },
+        {
+            "ts": "2026-12-02T08:35:00Z",
+            "val": "60",
+            "sensor": "DHT22",
+            "metric": "Humidity",
+            "unit": "%"
+        }
+    ]
 }
