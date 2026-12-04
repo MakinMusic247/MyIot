@@ -76,9 +76,6 @@ class DeviceOutDTO(BaseModel):
     created_at: object                                      # datetime the device was first connected
     last_updated: object                                    # datetime the device was last connected
     is_active: bool                                         # if the device is currently connected 
-    
-    class Config:
-        from_attributes = True  # Allows creating from SQLAlchemy models
 
 
 

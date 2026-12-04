@@ -35,6 +35,7 @@ export default function LiveLineChart({ title }: LineChartProps) {
     if (!running) {
       return undefined;
     }
+
     const intervalId = setInterval(() => {
       setDate((prev) => new Date(prev.getTime() + oneDay));
       setFirstData((prev) => [

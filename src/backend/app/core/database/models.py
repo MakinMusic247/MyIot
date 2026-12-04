@@ -6,13 +6,12 @@
 '''
 
 
-from sqlalchemy import Column, Integer, String, DateTime, Boolean, Float, UniqueConstraint, PrimaryKeyConstraint, ForeignKey
+from sqlalchemy import JSON, Column, Integer, String, DateTime, Boolean, Float, UniqueConstraint, PrimaryKeyConstraint, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from . import Base
-from schemas import DeviceInput, DeviceOutput
 from typing import Optional, List
-
+from datetime import datetime, timezone
 
 ''' 
     Device class for IoT device registration
@@ -29,18 +28,14 @@ class Device(Base):
     room_id: Mapped[Optional[int]] = mapped_column(ForeignKey("rooms.id", ondelete="SET NULL"), index=True)
     room: Mapped["Room | None"] = relationship(back_populates="devices") 
 
-    inputs: Mapped[Optional[List[DeviceInput]]]
-    outputs: Mapped[Optional[List[DeviceOutput]]]
+    # inputs (sensors) and outputs (actuators)
+    inputs: Mapped[Optional[List[dict]]]  = mapped_column(JSON, default=list)
+    outputs: Mapped[Optional[List[dict]]] = mapped_column(JSON, default=list)
 
+    created_at: Mapped[datetime]        # datetime that device was registered
+    last_updated: Mapped[datetime]      # datetime that device was last connected
+    is_active: Mapped[bool]             # is the device currently actively used
     
-    
-    # id = Column(Integer, primary_key=True, index=True) # primary key
-    # device_id = Column(String(255), nullable=False, unique=True, index=True) # device_id (unique to each IoT device)
-    # name = Column(String(50), nullable=False, unique=True, index=False) # name of the device - can be anything
-    # # manufacturer = Column(String(100), nullable=True, unique=False, index=False) # device manufacturer (e.g. Espressif)
-    # created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False) # datetime that device was registered
-    # last_updated = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
-    # is_active = Column(Boolean, nullable=False, default=True) # is the device currently actively used
 
 
 class Telemetry(Base):

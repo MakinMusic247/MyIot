@@ -58,6 +58,11 @@ def hello_world():
 
 #######################################################################################################
 # Server-sent events (for telemetry streaming to frontend)
+# References:
+#   https://fastapi.tiangolo.com/tutorial/server-sent-events/#technical-details
+#   https://medium.com/@connect.hashblock/real-time-streaming-api-with-fastapi-sse-and-async-event-buffers-building-lightning-fast-data-ad00afb1c0f1
+#   https://medium.com/@Rachita_B/lookout-for-these-cryptids-while-working-with-server-sent-events-43afabb3a868
+
 clients = [] # keep a list of all clients connected to the backend
 
 @app.get("/stream")
@@ -78,9 +83,9 @@ async def stream(request: Request):
 
 
 @app.post("/broadcast")
-async def broadcast_event():
+async def broadcast_event(message: str):
     """ Broadcast a test event to add to the SSE stream """
-    message = f"Broadcast {uuid.uuid4()}"
+    # message = f"Broadcast {uuid.uuid4()}"
     for client in clients:
         await client.put(message)
     return {"status": "broadcasted", "message": message}
