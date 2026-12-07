@@ -12,17 +12,48 @@ import { API_BASE } from "../../api/config";
 import useNotifications from "../../templates/dashboard/hooks/useNotifications/useNotifications";
 
 
+/* A single sample of telemetry */
+export type TelemetrySample = {
+  ts: string;
+  metric: string;
+  value: number;
+  unit: string;
+}
 
+/* An incoming telemetry message from a device */
+export type TelemetryMessage = {
+  device_id: string;
+  data: TelemetrySample[];
+}
+
+/* Store the telemetry data for each device in a Key-Value pair of <device_id, samples> */
+export type Telemetry = Record<string, TelemetrySample[]>;
+
+const MAX_SAMPLES = 300;  // max number of samples to display on chart
 const EVENT_SOURCE_URL = `${API_BASE}/stream`;
 
-const SAMPLE_TELEMETRY = [
-  { id: 1, data: [ {"ts": "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": "61", "unit": "%" } ] },
-  { id: 2, data: [ {"ts": "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": "61", "unit": "%" } ] },
-  { id: 3, data: [ {"ts": "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": "61", "unit": "%" } ] },
+const SAMPLE_TELEMETRY_MESSAGE = [
+  { device_id: "1", data: [{ "ts": "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": "61", "unit": "%" }] },
+  { device_id: "2", data: [{ "ts": "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": "61", "unit": "%" }] },
+  { device_id: "1", data: [{ "ts": "2025-07-17T00:00:00.000Z", "metric": "Humidity", "value": "67", "unit": "%" }] },
 ];
 
-const useLiveTelemetry = () => {
-  const [telemetry, setTelemetry] = useState(SAMPLE_TELEMETRY);
+const SAMPLE_TELEMETRY: Record<string, TelemetrySample[]> = {
+  "1": [
+    { ts: "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": 61, "unit": "%" },
+    { ts: "2025-07-17T00:00:00.000Z", "metric": "Temperature", "value": 25, "unit": "°C" }
+  ],
+  "2": [
+    { ts: "2025-07-16T00:00:00.000Z", "metric": "Humidity", "value": 55, "unit": "%" },
+    { ts: "2025-07-18T00:00:00.000Z", "metric": "Temperature", "value": 26, "unit": "°C" }
+  ],
+}
+
+
+/* Hook to receive live telemetry from Server-Side Events and package data for rendering on chart */
+export default function useLiveTelemetry(): Telemetry {
+
+  const [telemetry, setTelemetry] = useState<Telemetry>(SAMPLE_TELEMETRY); // state triggered by new incoming telemetry
   const notifications = useNotifications();
 
   useEffect(() => {
@@ -37,13 +68,18 @@ const useLiveTelemetry = () => {
     };
 
     eventSource.onmessage = (event) => {
-    //   toast("You have new telemetry!");
 
       try {
-        const data = JSON.parse(event.data);
-        setTelemetry((prevData) => [data, ...prevData]);
-        console.log("Received data:", data);
-        notifications.show(event.data, {
+        const incoming: TelemetryMessage = JSON.parse(event.data);
+        console.log("Received incoming message:", incoming);
+
+        // package data in record
+        setTelemetry((prevData) => ({
+          ...prevData,
+          [incoming.device_id]: [...(prevData[incoming.device_id] ?? []), ...incoming.data].slice(-MAX_SAMPLES), // append to exist device_id or add new. Ensure samples < MAX_SAMPLES
+        }));
+
+        notifications.show("new data", {
           severity: 'success',
           autoHideDuration: 1000,
         });
@@ -57,7 +93,49 @@ const useLiveTelemetry = () => {
     };
   }, []);
 
-  return telemetry;
-};
 
-export default useLiveTelemetry;
+  return telemetry;
+
+}
+
+
+// const useLiveTelemetry = () => {
+//   const [telemetry, setTelemetry] = useState(SAMPLE_TELEMETRY);
+//   const notifications = useNotifications();
+
+//   useEffect(() => {
+//     const eventSource = new EventSource(EVENT_SOURCE_URL);
+
+//     eventSource.onopen = () => {
+//       console.log("Connection to server opened.");
+//     };
+
+//     eventSource.onerror = () => {
+//       console.log("Error occurred while connecting.");
+//     };
+
+//     eventSource.onmessage = (event) => {
+//     //   toast("You have new telemetry!");
+
+//       try {
+//         const data = JSON.parse(event.data);
+//         setTelemetry((prevData) => [data, ...prevData]);
+//         console.log("Received data:", data);
+//         notifications.show(event.data, {
+//           severity: 'success',
+//           autoHideDuration: 1000,
+//         });
+//       } catch {
+//         console.log("Something went wrong while receiving data");
+//       }
+//     };
+
+//     return () => {
+//       eventSource.close();
+//     };
+//   }, []);
+
+//   return telemetry;
+// };
+
+// export default useLiveTelemetry;

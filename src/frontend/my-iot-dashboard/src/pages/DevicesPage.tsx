@@ -166,7 +166,7 @@ export default function DevicesList() {
 
   const handleRowEdit = React.useCallback(
     (device: Device) => () => {
-      navigate(`/devices/${device.id}/edit`);
+      navigate(`/devices/${device.device_id}/edit`);
     },
     [navigate],
   );
@@ -186,7 +186,7 @@ export default function DevicesList() {
       if (confirmed) {
         setIsLoading(true);
         try {
-          await deleteDevices(Number(device.id));
+          await deleteDevices(device.device_id);
 
           notifications.show('Devices deleted successfully.', {
             severity: 'success',
@@ -215,27 +215,33 @@ export default function DevicesList() {
     [],
   );
 
-  const columns = React.useMemo<GridColDef[]>(
+  const columns = React.useMemo<GridColDef<Device>[]>(
     () => [
-      { field: 'id', headerName: 'ID' },
-      { field: 'name', headerName: 'Name', width: 140 },
-      { field: 'sensors', headerName: 'Sensors' },
-      { field: 'metrics', headerName: 'Metrics' },
+      { field: 'device_id', headerName: 'ID', width: 80 },
+      { field: 'name', headerName: 'Name', width: 180 },
+      { 
+        field: 'inputs', headerName: 'Sensors', width: 240,
+        valueGetter: (_value, row) => (row.inputs ?? []).map((i) => `${i.metric} (${i.unit})`).join(', '),
+      },
+      { 
+        field: 'outputs', headerName: 'Outputs', width: 140,
+        valueGetter: (_value, row) => (row.outputs ?? []).map((i) => `${i.name}`).join(', '), 
+      },
       {
-        field: 'timeProvisioned',
+        field: 'created_at',
         headerName: 'Date connected',
         type: 'date',
         valueGetter: (value) => value && new Date(value),
-        width: 140,
+        width: 120,
       },
       {
         field: 'type',
         headerName: 'Type',
         type: 'singleSelect',
         valueOptions: ['Input', 'Output', 'InputOutput'],
-        width: 160,
+        width: 80,
       },
-      { field: 'isActive', headerName: 'Active?', type: 'boolean' },
+      { field: 'is_active', headerName: 'Active?', type: 'boolean', width: 80, },
       {
         field: 'actions',
         type: 'actions',
@@ -293,6 +299,7 @@ export default function DevicesList() {
         ) : (
           <DataGrid
             rows={rowsState.rows}
+            getRowId={(row) => row.device_id}
             rowCount={rowsState.rowCount}
             columns={columns}
             pagination

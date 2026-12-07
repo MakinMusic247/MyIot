@@ -1,6 +1,6 @@
 import os
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, status, Request
+from fastapi import FastAPI, Depends, HTTPException, status, Request, APIRouter
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 import paho.mqtt.client as mqtt
@@ -34,10 +34,12 @@ app = FastAPI(
     title="MyIoT Platform",
     description="Python FastAPI backend for IoT device management",
     version="1.0.0",
-    docs_url="/docs", 
-    redoc_url=None
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json"
 )
 
+router = APIRouter(prefix="/api")
 
 
 # Dependency: Database session
@@ -50,7 +52,7 @@ def get_db():
 
 
 
-@app.get("/")
+@router.get("/")
 def hello_world():
     return {"message": "OK"}
 
@@ -65,7 +67,7 @@ def hello_world():
 
 clients = [] # keep a list of all clients connected to the backend
 
-@app.get("/stream")
+@router.get("/stream")
 async def stream(request: Request):
     """ subscribe to telemetry stream SSEs """
     queue = asyncio.Queue()
@@ -79,10 +81,10 @@ async def stream(request: Request):
         except asyncio.CancelledError:
             clients.remove(queue)
 
-    return StreamingResponse(event_stream())
+    return StreamingResponse(event_stream(), media_type="text/event-stream", headers={ "Cache-Control": "no-cache", "X-Accel-Buffering": "no" })
 
 
-@app.post("/broadcast")
+@router.post("/broadcast")
 async def broadcast_event(message: str):
     """ Broadcast a test event to add to the SSE stream """
     # message = f"Broadcast {uuid.uuid4()}"
@@ -95,7 +97,7 @@ async def broadcast_event(message: str):
 #######################################################################################################
 # Device CRUD endpoints
 
-@app.post("/devices", response_model=DeviceOutDTO, status_code=status.HTTP_201_CREATED)
+@router.post("/devices", response_model=DeviceOutDTO, status_code=status.HTTP_201_CREATED)
 def create_device(payload: DeviceCreateDTO, db: Session = Depends(get_db)):
     # Check for duplicates
     existing = db.query(Device).filter(
@@ -116,12 +118,12 @@ def create_device(payload: DeviceCreateDTO, db: Session = Depends(get_db)):
     return device
 
 
-@app.get("/devices", response_model=list[DeviceOutDTO])
+@router.get("/devices", response_model=list[DeviceOutDTO])
 def list_devices(db: Session = Depends(get_db)):
     return db.query(Device).order_by(Device.id.asc()).all()
 
 
-@app.get("devices/{device_id}", response_model=DeviceOutDTO)
+@router.get("devices/{device_id}", response_model=DeviceOutDTO)
 def get_device(device_id: str, db: Session = Depends(get_db)):
     device = db.get(Device, device_id)  # Fast lookup by primary key
     if not device:
@@ -129,7 +131,7 @@ def get_device(device_id: str, db: Session = Depends(get_db)):
     return device
 
 
-@app.put("/devices/{device_id}", response_model=DeviceOutDTO)
+@router.put("/devices/{device_id}", response_model=DeviceOutDTO)
 def update_device(device_id: str, payload: DeviceUpdateDTO, db: Session = Depends(get_db)):
     device = db.get(Device, device_id)
     if not device:
@@ -147,7 +149,7 @@ def update_device(device_id: str, payload: DeviceUpdateDTO, db: Session = Depend
     return device
 
 
-@app.delete("/devices/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/devices/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_device(device_id: str, db: Session = Depends(get_db)):
     device = db.get(Device, device_id)
     if not device:
@@ -156,3 +158,6 @@ def delete_device(device_id: str, db: Session = Depends(get_db)):
     db.delete(device)     # Mark for deletion
     db.commit()         # Execute DELETE
     return None         # 204 responses have no body
+
+
+app.include_router(router)

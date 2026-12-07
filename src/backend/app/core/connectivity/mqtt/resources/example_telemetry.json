@@ -1,19 +1,17 @@
 {
-    "id": "{device id}",
-    "data:": [ 
+    "device_id": "1",
+    "data": [
         {
-            "ts": "2026-12-02T08:34:00Z",
-            "val": "27",
-            "sensor": "DHT22",
-            "metric": "Temperature",
-            "unit": "°C"
+            "ts": "2025-07-16T00:00:00.000Z",
+            "metric": "Humidity",
+            "value": "61",
+            "unit": "%"
         },
         {
-            "ts": "2026-12-02T08:35:00Z",
-            "val": "60",
-            "sensor": "DHT22",
-            "metric": "Humidity",
-            "unit": "%"
+            "ts": "2025-07-16T00:00:00.000Z",
+            "metric": "Temperature",
+            "value": "25",
+            "unit": "°C"
         }
     ]
 }
