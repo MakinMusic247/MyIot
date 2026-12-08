@@ -6,6 +6,9 @@
 # import context  # Ensures paho is in PYTHONPATH
 import paho.mqtt.client as mqtt
 import os
+import logging
+from app.core.connectivity.mqtt.message_router import MessageRouter, get_message_router
+import asyncio
 
 
 # BROKER_HOST = 'host.docker.internal'  # Update this with your broker's address if necessary
@@ -18,8 +21,17 @@ USERNAME = os.environ.get("MQTT_USERNAME", "sensors")
 PASSWORD = os.environ.get("MQTT_PASSWORD", "change-me")
 
 
+logger = logging.getLogger(__name__)
+
 
 class MQTTClient(mqtt.Client):
+
+    def __init__(self, *args, loop: asyncio.AbstractEventLoop, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._event_loop = loop # lets the MQTT client use FastAPIs running event loop
+        self._router = get_message_router() # get the message router which routes the messages
+        self._setup = False
+
 
     def on_connect(self, mqttc, obj, flags, reason_code, properties):
         print("rc: "+str(reason_code))
@@ -29,8 +41,24 @@ class MQTTClient(mqtt.Client):
         print("Connect failed")
 
     def on_message(self, mqttc, obj, msg):
-        print(msg.topic+" "+str(msg.qos)+" "+str(msg.payload))
-        # TODO: split message by sub topic and trigger actions
+        try:
+            print(msg.topic+" "+str(msg.qos)+" "+str(msg.payload))
+            payload_string = ""
+            try:
+                payload_string = msg.payload.decode("utf-8")
+            except UnicodeDecodeError:
+                logger.warning("Non-UTF-8 payload on %s: %r", msg.topic, msg.payload[:80])
+                payload_string = msg.payload.decode("latin-1") # Fallback if not text
+
+            payload_string = str(payload_string) # ensure string
+    
+            # Send the message and topic for routing to relevant services
+            asyncio.run_coroutine_threadsafe(
+                self._router.submit(msg.topic, payload_string), self._event_loop
+            )
+        except:
+            logger.exception("Error handling MQTT message on %s", msg.topic)
+        
 
     def on_publish(self, mqttc, obj, mid, reason_codes, properties):
         print("mid: "+str(mid))
@@ -40,6 +68,8 @@ class MQTTClient(mqtt.Client):
 
 
     def start(self):
+        if not self._setup:
+            self.setup()
         self.connect_async(BROKER_HOST, BROKER_PORT, keepalive=60)
         self.loop_start()
 
@@ -48,7 +78,8 @@ class MQTTClient(mqtt.Client):
     def setup(self):
         if USERNAME and PASSWORD:
             self.username_pw_set(USERNAME, PASSWORD)
-        print("Username and password not set")
+        else:
+            logger.warning("MQTT username/password not set")
     
 
     # def on_log(self, mqttc, obj, level, string):

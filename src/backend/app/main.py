@@ -12,6 +12,9 @@ from app.core.database.database import SessionLocal
 from app.core.database.models import Device
 from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, Telemetry, Action
 from app.core.connectivity.mqtt.mqtt_client import MQTTClient
+from app.core.EventBus import EventBus, Event, get_event_bus
+from app.core.EventHandlers import DeviceService
+from app.core.connectivity.ui.ui_service import UIService, get_ui_service
 
 load_dotenv()
 
@@ -20,7 +23,18 @@ load_dotenv()
 # FastAPI lifespan - create and destroy resources
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    mqttc = MQTTClient(mqtt.CallbackAPIVersion.VERSION2, client_id="myiot-backend")
+
+    loop = asyncio.get_running_loop()
+    ui_service = get_ui_service();
+
+    # start event bus and register handlers
+    bus = get_event_bus()
+    device_service = DeviceService(loop=loop)
+    await bus.subscribe("DeviceConnectedEvent", device_service.on_device_connected)
+    await bus.subscribe("DeviceTelemetryEvent", device_service.on_device_telemetry)
+
+    # setup MQTT client
+    mqttc = MQTTClient(mqtt.CallbackAPIVersion.VERSION2, client_id="myiot-backend", loop=loop)
     mqttc.setup()
     mqttc.start()
     yield
@@ -65,13 +79,14 @@ def hello_world():
 #   https://medium.com/@connect.hashblock/real-time-streaming-api-with-fastapi-sse-and-async-event-buffers-building-lightning-fast-data-ad00afb1c0f1
 #   https://medium.com/@Rachita_B/lookout-for-these-cryptids-while-working-with-server-sent-events-43afabb3a868
 
-clients = [] # keep a list of all clients connected to the backend
+# clients = [] # keep a list of all clients connected to the backend
 
 @router.get("/stream")
 async def stream(request: Request):
     """ subscribe to telemetry stream SSEs """
-    queue = asyncio.Queue()
-    clients.append(queue) # add a new client
+    ui = get_ui_service()
+    queue = asyncio.Queue(maxsize=100)
+    ui.clients.add(queue) # add a new client
 
     async def event_stream():
         try:
@@ -79,7 +94,9 @@ async def stream(request: Request):
                 data = await queue.get()
                 yield f"data: {data}\n\n"
         except asyncio.CancelledError:
-            clients.remove(queue)
+            ui.clients.remove(queue)
+        finally:
+            ui.clients.discard(queue)
 
     return StreamingResponse(event_stream(), media_type="text/event-stream", headers={ "Cache-Control": "no-cache", "X-Accel-Buffering": "no" })
 
@@ -87,10 +104,11 @@ async def stream(request: Request):
 @router.post("/broadcast")
 async def broadcast_event(message: str):
     """ Broadcast a test event to add to the SSE stream """
+    return await get_ui_service().broadcast_sse(message)
     # message = f"Broadcast {uuid.uuid4()}"
-    for client in clients:
-        await client.put(message)
-    return {"status": "broadcasted", "message": message}
+    # for client in get_ui_service().clients:
+    #     await client.put(message)
+    # return {"status": "broadcasted", "message": message}
 
 
 
