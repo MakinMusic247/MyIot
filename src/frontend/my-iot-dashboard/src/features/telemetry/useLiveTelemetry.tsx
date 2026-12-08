@@ -53,7 +53,7 @@ const SAMPLE_TELEMETRY: Record<string, TelemetrySample[]> = {
 /* Hook to receive live telemetry from Server-Side Events and package data for rendering on chart */
 export default function useLiveTelemetry(): Telemetry {
 
-  const [telemetry, setTelemetry] = useState<Telemetry>(SAMPLE_TELEMETRY); // state triggered by new incoming telemetry
+  const [telemetry, setTelemetry] = useState<Telemetry>({}); // state triggered by new incoming telemetry
   const notifications = useNotifications();
 
   useEffect(() => {

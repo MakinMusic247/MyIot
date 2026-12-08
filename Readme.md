@@ -16,7 +16,12 @@ It is a docker based platform allowing you to deploy on your own network, connec
 *   frontend: React/Typescript IoT device dasboard. View charts, create alert rules, etc
 
 
+<video src="Resources/my-iot-dashboard-live-recording.mp4" width="100%" controls></video>
+
+
 ### How It Works
+<image src="Resources/my_iot_architecture_high_level.png"></image>
+
 1.  The MyIot frontend, backend, MQTT broker and database are built and run in docker containers using docker-compose 
 2.  IoT devices, such as an ESP32 send telemetry to the MQTT broker (Mosquitto) container. Mosquitto subscribes to any messages in the device/# topic
     *   On device startup publish an MQTT message to the topic <b>device/{device id}/hello</b> with the json body <b>{ id: "...", "ip: "...", type: "...", inputs: [...], ... }</b>. The backend checks if a device with {device_id} already exists and adds it to the database with status = pending
