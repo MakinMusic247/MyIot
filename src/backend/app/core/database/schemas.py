@@ -90,12 +90,26 @@ class TelemetryData(BaseModel):
     metric: str | None      # telemetry metrics (e.g. "temperature", "humidity")
     value: float            # telemetry values  (e.g. 22.5, "63")
     unit: str | None        # telemetry units   (e.g. "°C", "%")
+    
 
 
 class TelemetryDTO(BaseModel):
     """Telemetry from an IoT device"""
     device_id: str = Field(min_length=1, max_length=255)        # unique id of the device
     data: list[TelemetryData]  = Field(default_factory=list)    # list of telemetry data (can be multiple sensors/samples from the same device)
+
+
+class TelemetryOutDTO(BaseModel):
+    """Telemetry data from a sensor"""
+    model_config = ConfigDict(from_attributes=True)
+
+    device_id: str = Field(min_length=1, max_length=255)
+    ts: datetime            # Datetime of telemetry
+    metric: str | None      # telemetry metrics (e.g. "temperature", "humidity")
+    value: float            # telemetry values  (e.g. 22.5, "63")
+    unit: str | None        # telemetry units   (e.g. "°C", "%")
+
+
 
 
 class Action(BaseModel):

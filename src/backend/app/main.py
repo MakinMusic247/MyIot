@@ -1,16 +1,17 @@
 import os
 from dotenv import load_dotenv
-from fastapi import FastAPI, Depends, HTTPException, status, Request, APIRouter
+from fastapi import FastAPI, Depends, HTTPException, status, Request, APIRouter, Query
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 import paho.mqtt.client as mqtt
 from contextlib import asynccontextmanager
 import asyncio
 import uuid
+from datetime import datetime
 
 from app.core.database.database import SessionLocal, get_db
 from app.core.database.models import Device, Telemetry
-from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action
+from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action, TelemetryOutDTO
 from app.core.connectivity.mqtt.mqtt_client import MQTTClient
 from app.core.EventBus import EventBus, Event, get_event_bus
 from app.core.EventHandlers import DeviceTelemetryService
@@ -177,9 +178,18 @@ def delete_device(device_id: str, db: Session = Depends(get_db)):
 
 
 
-@router.get("/telemetry", response_model=list[TelemetryDTO])
-def list_devices(db: Session = Depends(get_db)):
-    return db.query(Telemetry).order_by(Telemetry.id.asc()).all()
+#######################################################################################################
+# Telemetry CRUD endpoints
+
+@router.get("/telemetry", response_model=list[TelemetryOutDTO])
+def list_devices(
+                device_id: str | None = None,
+                start: datetime | None = None,
+                end: datetime | None = None,
+                limit: int = Query(5000, le=20000),
+                service: TelemetryService = Depends(get_telemetry_service)
+    ):
+    return service.query(device_id, start, end, limit)
 
 
 

@@ -55,10 +55,22 @@ class TelemetryService:
             return db.query(Telemetry).order_by(Telemetry.id.asc()).all()
 
 
-    # def get_by_date(self, start_date: datetime, end_date: datetime):
-    #     """ Get all telemetry within a date range """
-    #     statement = select(Telemetry).where(Telemetry.data[0].created_at.between(start_date, end_date))
-    #     return self.db.scalars(statement).all()
+    def query(self, device_id = None, start_date = None, end_date = None, limit = 5000):
+        """ query the telemetry table based on device_id/start/end dates """
+        # Build a query statement 
+        statement = select(Telemetry)
+        if device_id:
+            statement = statement.where(Telemetry.device_id == device_id)
+        if start_date:
+            statement = statement.where(Telemetry.ts >= start_date)
+        if end_date:
+            statement = statement.where(Telemetry.ts <= end_date)
+
+        # order by newest and limit
+        statement = statement.order_by(Telemetry.ts.desc()).limit(limit)
+
+        with self._session_factory() as db:
+            return list(reversed(db.scalars(statement).all()))
 
 
     def get(self, device_id: str):
