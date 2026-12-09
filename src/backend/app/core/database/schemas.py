@@ -9,6 +9,7 @@
 from typing import Optional
 from pydantic import BaseModel, Field, ConfigDict
 from enum import Enum
+from datetime import datetime
 
 
 #################################################################################################################
@@ -51,7 +52,7 @@ class DeviceOutput(BaseModel):
 
 class DeviceCreateDTO(BaseModel):
     """Schema for creating a device."""
-    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    device_id: str = Field(min_length=1, max_length=255)    # unique id of the device
     name: str = Field(min_length=3, max_length=50)          # name of the device
     ip: str | None                                          # IP address of device
     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
@@ -68,7 +69,7 @@ class DeviceOutDTO(BaseModel):
     """Schema for device responses."""
     model_config = ConfigDict(from_attributes=True)         # Allows building the DTO from the base Device model
 
-    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    device_id: str = Field(min_length=1, max_length=255)    # unique id of the device
     name: str = Field(min_length=3, max_length=50)          # name of the device
     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
     outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
@@ -82,18 +83,24 @@ class DeviceOutDTO(BaseModel):
 #################################################################################################################
 # Telemetry schemas
 
-class Telemetry(BaseModel):
+
+class TelemetryData(BaseModel):
+    """Telemetry data from a sensor"""
+    ts: datetime            # Datetime of telemetry
+    metric: str | None      # telemetry metrics (e.g. "temperature", "humidity")
+    value: float            # telemetry values  (e.g. 22.5, "63")
+    unit: str | None        # telemetry units   (e.g. "°C", "%")
+
+
+class TelemetryDTO(BaseModel):
     """Telemetry from an IoT device"""
-    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
-    time: object                                            # Datetime of telemetry
-    metrics: list[str]                                      # telemetry metrics (e.g. ["temperature", "humidity"])
-    values: list[str]                                       # telemetry values  (e.g. ["22.5", "63"])
-    units: list[str] | None                                 # telemetry units   (e.g. ["°C", "%"])
+    device_id: str = Field(min_length=1, max_length=255)        # unique id of the device
+    data: list[TelemetryData]  = Field(default_factory=list)    # list of telemetry data (can be multiple sensors/samples from the same device)
 
 
 class Action(BaseModel):
     """Action to send to an IoT device"""
-    device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
+    device_id: str = Field(min_length=1, max_length=255)    # unique id of the device
     time: object                                            # Datetime of telemetry
     name: str | None                                        # name of action to be performed (e.g. "on")
     value: str | None                                       # value to send to the device (e.g. "1 hour")

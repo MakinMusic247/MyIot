@@ -6,7 +6,7 @@
 '''
 
 
-from sqlalchemy import JSON, Column, Integer, String, DateTime, Boolean, Float, UniqueConstraint, PrimaryKeyConstraint, ForeignKey
+from sqlalchemy import JSON, Column, Integer, String, DateTime, Boolean, Float, UniqueConstraint, PrimaryKeyConstraint, ForeignKey, Index
 from sqlalchemy.sql import func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from . import Base
@@ -41,16 +41,18 @@ class Device(Base):
 class Telemetry(Base):
     __tablename__ = "telemetry"
 
-    time = Column(DateTime(timezone=True), nullable=False) # time of the data
-    device_id = Column(String(255), nullable=False) # unique device id
-    metric = Column(String(100), nullable=False) # type of metric (e.g. temperature, humidity)
-    value = Column(Float, nullable=False)
-    unit = Column(String(20), nullable=True)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    device_id: Mapped[str] = mapped_column(String(255), nullable=False) # unique device id
 
-    # want to query by time/device/metric type - set these as indexes
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    metric: Mapped[str] = mapped_column(String(64))       
+    value: Mapped[float]               
+    unit: Mapped[str | None] = mapped_column(String(16))
+
     __table_args__ = (
-        PrimaryKeyConstraint("time", "device_id", "metric"),
-    )
+        UniqueConstraint("device_id", "metric", "ts", name="uq_telemetry_sample"),
+        Index("ix_telemetry_device_ts", "device_id", "ts"),
+    )            
 
 
 

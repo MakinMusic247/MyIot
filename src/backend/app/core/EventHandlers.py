@@ -11,13 +11,15 @@ from typing import Dict, Any
 
 from app.core.EventBus import Event
 from app.core.connectivity.ui.ui_service import UIService, get_ui_service
-
+from app.core.services.TelemetryService import TelemetryService, get_telemetry_service
+from app.core.database.models import Telemetry
+from app.core.database.schemas import TelemetryDTO
 
 logger = logging.getLogger(__name__)
 
 
 
-class DeviceService:
+class DeviceTelemetryService:
     """ Handles device-related events - initial registration, telemetry, actions """
 
     def __init__(self, loop: asyncio.AbstractEventLoop):
@@ -38,15 +40,29 @@ class DeviceService:
     async def on_device_telemetry(self, event:Event) -> None:
         """ receive telemetry from device """
         print(f"Telemetry received from device")
-        payload = event.payload
-        device_id = payload.get("device_id")
-        telemetry = payload.get("raw_telemetry")
 
-        logger.info(f"Telemetry received from device {device_id}")
-        print(f"Telemetry received from device {device_id}: {telemetry}")
+        try:
+            payload = event.payload
+            device_id = payload.get("device_id")
+            raw_telemetry = payload.get("raw_telemetry")
 
-        # broadcast the server-sent event to connected web clients
-        await self._ui_service.broadcast_sse(telemetry)
+            logger.info(f"Telemetry received from device {device_id}")
+            print(f"Telemetry received from device {device_id}: {raw_telemetry}")
+
+            # Add telemetry to database
+            try:
+                telemetry = TelemetryDTO.model_validate_json(raw_telemetry)
+                await asyncio.to_thread(
+                    get_telemetry_service().add,
+                    telemetry,
+                )
+            except Exception as ex:
+                print("Error saving telemetry:", ex)
+
+            # broadcast the server-sent event to connected web clients
+            await self._ui_service.broadcast_sse(raw_telemetry)
+        except Exception as ex:
+            print("Error:", ex)
         
 
 

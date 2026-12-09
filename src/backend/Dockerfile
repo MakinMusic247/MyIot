@@ -1,7 +1,7 @@
 # # syntax = docker/dockerfile:1.4
 
 # FROM tiangolo/uvicorn-gunicorn-fastapi:python3.11-slim AS builder
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

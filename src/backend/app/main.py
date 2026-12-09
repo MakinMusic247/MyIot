@@ -8,13 +8,15 @@ from contextlib import asynccontextmanager
 import asyncio
 import uuid
 
-from app.core.database.database import SessionLocal
-from app.core.database.models import Device
-from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, Telemetry, Action
+from app.core.database.database import SessionLocal, get_db
+from app.core.database.models import Device, Telemetry
+from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action
 from app.core.connectivity.mqtt.mqtt_client import MQTTClient
 from app.core.EventBus import EventBus, Event, get_event_bus
-from app.core.EventHandlers import DeviceService
+from app.core.EventHandlers import DeviceTelemetryService
 from app.core.connectivity.ui.ui_service import UIService, get_ui_service
+from app.core.services.DeviceService import DeviceService, get_device_service
+from app.core.services.TelemetryService import TelemetryService, get_telemetry_service
 
 load_dotenv()
 
@@ -29,9 +31,11 @@ async def lifespan(app: FastAPI):
 
     # start event bus and register handlers
     bus = get_event_bus()
-    device_service = DeviceService(loop=loop)
-    await bus.subscribe("DeviceConnectedEvent", device_service.on_device_connected)
-    await bus.subscribe("DeviceTelemetryEvent", device_service.on_device_telemetry)
+    device_telemetry_service = DeviceTelemetryService(loop=loop)
+    await bus.subscribe("DeviceConnectedEvent", device_telemetry_service.on_device_connected)
+    await bus.subscribe("DeviceTelemetryEvent", device_telemetry_service.on_device_telemetry)
+
+    
 
     # setup MQTT client
     mqttc = MQTTClient(mqtt.CallbackAPIVersion.VERSION2, client_id="myiot-backend", loop=loop)
@@ -56,13 +60,7 @@ app = FastAPI(
 router = APIRouter(prefix="/api")
 
 
-# Dependency: Database session
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+
 
 
 
@@ -176,6 +174,13 @@ def delete_device(device_id: str, db: Session = Depends(get_db)):
     db.delete(device)     # Mark for deletion
     db.commit()         # Execute DELETE
     return None         # 204 responses have no body
+
+
+
+@router.get("/telemetry", response_model=list[TelemetryDTO])
+def list_devices(db: Session = Depends(get_db)):
+    return db.query(Telemetry).order_by(Telemetry.id.asc()).all()
+
 
 
 app.include_router(router)

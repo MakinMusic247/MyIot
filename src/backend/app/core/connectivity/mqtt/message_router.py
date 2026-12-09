@@ -5,7 +5,7 @@ import json, logging, queue
 from enum import Enum
 from typing import Optional
 from app.core.EventBus import EventBus, Event, get_event_bus
-from app.core.EventHandlers import DeviceService
+from app.core.EventHandlers import DeviceTelemetryService
 from app.core.Event import DeviceConnectedEvent, DeviceTelemetryEvent
 
 logger = logging.getLogger(__name__)
