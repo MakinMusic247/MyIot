@@ -1,8 +1,13 @@
 import React from 'react';
+import { useState } from 'react';
 import { styled } from '@mui/material/styles';
 import Box from '@mui/material/Box';
 import Paper from '@mui/material/Paper';
 import Grid from '@mui/material/Grid';
+import Typography from '@mui/material/Typography';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import ToggleButton from '@mui/material/ToggleButton';
+import Button from '@mui/material/Button';
 
 import PageContainer from '../templates/dashboard/components/PageContainer';
 import LiveLineChart from '../features/telemetry/LiveLineChart'
@@ -11,6 +16,7 @@ import useLiveTelemetry from '../features/telemetry/useLiveTelemetry';
 import { useDevices } from '../features/devices/useDevices';
 import { useRooms } from '../features/rooms/useRooms';
 import TelemetryChart from '../features/telemetry/telemetryChart';
+import type { TimeRange } from '../features/telemetry/telemetryChart';
 
 
 const Item = styled(Paper)(({ theme }) => ({
@@ -25,11 +31,17 @@ const Item = styled(Paper)(({ theme }) => ({
 }));
 
 
+// type Range = '1d' | '1w' | '1m' | '1y'; // time range filters
+
+
+
 export default function OverviewPage() {
 
   const devices = useDevices(); // Get the devices
   const telemetry = useLiveTelemetry(); // Open the telemetry stream connection to the backend to receive live data from devices
   const rooms = useRooms();
+
+  const [range, setRange] = useState<TimeRange>('1d'); // set date range of all charts
 
   return (
     <PageContainer maxWidth={false} title="" breadcrumbs={[{ title: '' }]}>
@@ -39,38 +51,52 @@ export default function OverviewPage() {
         <Grid container spacing={4} columns={8}>
 
           {/* First row: overview cards */}
-          <Grid size={2}>
+          {/* <Grid size={2}>
             <CardView title='Humidity' text='60%'></CardView>
-            {/* <Item>size=8</Item> */}
           </Grid>
           <Grid size={2}>
             <CardView title='Temperature' text='26°C'></CardView>
-            {/* <Item>size=8</Item> */}
           </Grid>
           <Grid size={2}>
             <CardView title='Rooms' text={rooms.length.toString()}></CardView>
-            {/* <Item>size=8</Item> */}
           </Grid>
           <Grid size={2}>
             <CardView title='Devices' text={devices.length.toString()}></CardView>
-            {/* <Item>size=8</Item> */}
-          </Grid>
+          </Grid> */}
+
+
+          {devices.length > 0 && (
+            <Grid size={8}>
+              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                <ToggleButtonGroup exclusive value={range} onChange={(_, next: TimeRange | null) => next && setRange(next)}
+                  size="small" aria-label="Small sizes" >
+                  <ToggleButton value="1y">1Y</ToggleButton>
+                  <ToggleButton value="1m">1M</ToggleButton>
+                  <ToggleButton value="1w">1W</ToggleButton>
+                  <ToggleButton value="1d">1D</ToggleButton>
+                </ToggleButtonGroup>
+              </Box>
+            </Grid>
+          )}
+
+
 
 
           {/* Second row: create a chart for each device */}
           {devices.map((d) => (
-            <Grid key={d.device_id} size={{xs: 8, lg: 4, md: 4}} >
+            <Grid key={d.device_id} size={{ xs: 8, lg: 4, md: 4 }} >
               <TelemetryChart
                 device={d}
                 telemetry={telemetry}
-                />
+                range={range}
+              />
             </Grid>
-          ))};
+          ))}
 
 
         </Grid>
       </Box>
 
-    </PageContainer>
+    </PageContainer >
   );
 }

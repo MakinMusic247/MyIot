@@ -16,7 +16,7 @@ interface CardViewProps {
 
 export default function CardView({ title, text, hasAction, actionText }: CardViewProps) {
   return (
-      <Card sx={{ minWidth: 275, minHeight:100 }}>
+      <Card sx={{  minHeight:100 }}>
           <CardContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 100 }}>
               <label style={{ fontSize: '3rem', display: 'block', textAlign: 'center', fontWeight: 'bold', width: '100%'}}>{text}</label>
               <label style={{ display: 'block', textAlign: 'center', width: '100%' }}>{title}</label>

@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { createHashRouter, RouterProvider } from 'react-router';
 
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from '@tanstack/react-query'
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+
 // Import components
 import OverviewPage from './pages/OverviewPage'
 import DevicesPage from './pages/DevicesPage'
@@ -82,15 +89,30 @@ const themeComponents = {
 };
 
 
+/* Use TanStack for handling API calls */
+// reference: https://tanstack.com/query/latest/docs/framework/react/quick-start
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: false
+    },
+  },
+})
+
+
 export default function MyApp(props: { disableCustomTheme?: boolean }) {
   return (
     <AppTheme {...props} themeComponents={themeComponents}>
       <CssBaseline enableColorScheme />
-      <NotificationsProvider>
-        <DialogsProvider>
-          <RouterProvider router={router} />
-        </DialogsProvider>
-      </NotificationsProvider>
+      <QueryClientProvider client={queryClient}>
+        <ReactQueryDevtools />
+        <NotificationsProvider>
+          <DialogsProvider>
+            <RouterProvider router={router} />
+          </DialogsProvider>
+        </NotificationsProvider>
+      </QueryClientProvider>
     </AppTheme>
   );
 }
