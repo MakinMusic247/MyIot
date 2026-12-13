@@ -8,15 +8,17 @@ import Typography from '@mui/material/Typography';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import ToggleButton from '@mui/material/ToggleButton';
 import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 
 import PageContainer from '../templates/dashboard/components/PageContainer';
-import LiveLineChart from '../features/telemetry/LiveLineChart'
 import CardView from '../components/CardView'
 import useLiveTelemetry from '../features/telemetry/useLiveTelemetry';
 import { useDevices } from '../features/devices/useDevices';
 import { useRooms } from '../features/rooms/useRooms';
 import TelemetryChart from '../features/telemetry/telemetryChart';
 import type { TimeRange } from '../features/telemetry/telemetryChart';
+import { useRules } from '../features/rules/useRules';
 
 
 const Item = styled(Paper)(({ theme }) => ({
@@ -40,6 +42,7 @@ export default function OverviewPage() {
   const devices = useDevices(); // Get the devices
   const telemetry = useLiveTelemetry(); // Open the telemetry stream connection to the backend to receive live data from devices
   const rooms = useRooms();
+  const rules = useRules();
 
   const [range, setRange] = useState<TimeRange>('1d'); // set date range of all charts
 
@@ -51,47 +54,51 @@ export default function OverviewPage() {
         <Grid container spacing={4} columns={8}>
 
           {/* First row: overview cards */}
-          {/* <Grid size={2}>
-            <CardView title='Humidity' text='60%'></CardView>
+          <Grid size={2}>
+            <CardView title='Devices' text={devices.length.toString()}></CardView>
           </Grid>
           <Grid size={2}>
-            <CardView title='Temperature' text='26°C'></CardView>
+            <CardView title='Sensors' text={devices.flatMap((d) => d.inputs).length.toString()}></CardView>
+          </Grid>
+          <Grid size={2}>
+            {rules.length > 0}
+            <CardView title='Rules' text={rules.length.toString()}></CardView>
           </Grid>
           <Grid size={2}>
             <CardView title='Rooms' text={rooms.length.toString()}></CardView>
           </Grid>
-          <Grid size={2}>
-            <CardView title='Devices' text={devices.length.toString()}></CardView>
-          </Grid> */}
-
-
-          {devices.length > 0 && (
-            <Grid size={8}>
-              <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-                <ToggleButtonGroup exclusive value={range} onChange={(_, next: TimeRange | null) => next && setRange(next)}
-                  size="small" aria-label="Small sizes" >
-                  <ToggleButton value="1y">1Y</ToggleButton>
-                  <ToggleButton value="1m">1M</ToggleButton>
-                  <ToggleButton value="1w">1W</ToggleButton>
-                  <ToggleButton value="1d">1D</ToggleButton>
-                </ToggleButtonGroup>
-              </Box>
-            </Grid>
-          )}
 
 
 
+          {/* <Card sx={{ width: '100%', maxWidth: 'none' }}>
+            <CardContent> */}
+              {devices.length > 0 && (
+                <Grid size={8}>
+                  <Box sx={{ display: 'flex', justifyContent: 'center' }}>
+                    <ToggleButtonGroup exclusive value={range} onChange={(_, next: TimeRange | null) => next && setRange(next)}
+                      size="small" aria-label="Small sizes" >
+                      <ToggleButton value="1y">1Y</ToggleButton>
+                      <ToggleButton value="1m">1M</ToggleButton>
+                      <ToggleButton value="1w">1W</ToggleButton>
+                      <ToggleButton value="1d">1D</ToggleButton>
+                    </ToggleButtonGroup>
+                  </Box>
+                </Grid>
+              )}
 
-          {/* Second row: create a chart for each device */}
-          {devices.map((d) => (
-            <Grid key={d.device_id} size={{ xs: 8, lg: 4, md: 4 }} >
-              <TelemetryChart
-                device={d}
-                telemetry={telemetry}
-                range={range}
-              />
-            </Grid>
-          ))}
+              {/* Second row: create a chart for each device */}
+              {devices.map((d) => (
+                <Grid key={d.device_id} size={{ xs: 8, lg: 4, md: 4 }} >
+                  <TelemetryChart
+                    device={d}
+                    telemetry={telemetry}
+                    range={range}
+                  />
+                </Grid>
+              ))}
+
+            {/* </CardContent>
+          </Card> */}
 
 
         </Grid>

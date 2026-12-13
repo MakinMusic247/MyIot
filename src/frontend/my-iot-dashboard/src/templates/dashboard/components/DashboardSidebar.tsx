@@ -11,6 +11,7 @@ import PersonIcon from '@mui/icons-material/Person';
 import BarChartIcon from '@mui/icons-material/BarChart';
 import DevicesOther from '@mui/icons-material/DevicesOther'
 import LayersIcon from '@mui/icons-material/Layers';
+import RuleIcon from '@mui/icons-material/Rule';
 import { matchPath, useLocation } from 'react-router';
 import DashboardSidebarContext from '../context/DashboardSidebarContext';
 import { DRAWER_WIDTH, MINI_DRAWER_WIDTH } from '../constants';
@@ -210,6 +211,13 @@ export default function DashboardSidebar({
               icon={<LayersIcon />}
               href="/rooms"
               selected={!!matchPath('/rooms', pathname)}
+            />
+            <DashboardSidebarPageItem
+              id="rules"
+              title="Rules"
+              icon={<RuleIcon />}
+              href="/rules"
+              selected={!!matchPath('/rules', pathname)}
             />
           </List>
         </Box>

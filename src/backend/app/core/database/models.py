@@ -13,6 +13,11 @@ from . import Base
 from typing import Optional, List
 from datetime import datetime, timezone
 
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 ''' 
     Device class for IoT device registration
 '''
@@ -32,9 +37,9 @@ class Device(Base):
     inputs: Mapped[Optional[List[dict]]]  = mapped_column(JSON, default=list)
     outputs: Mapped[Optional[List[dict]]] = mapped_column(JSON, default=list)
 
-    created_at: Mapped[datetime]        # datetime that device was registered
-    last_updated: Mapped[datetime]      # datetime that device was last connected
-    is_active: Mapped[bool]             # is the device currently actively used
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)        # datetime that device was registered
+    last_updated: Mapped[datetime] = mapped_column(default=utcnow)      # datetime that device was last connected
+    is_active: Mapped[bool] = mapped_column(default=True)               # is the device currently actively used
     
 
 
@@ -62,4 +67,4 @@ class Room(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[Optional[str]] = mapped_column(String(100), unique=True)
 
-    devices: Mapped[List["Device"]] = relationship(back_populates="room")
+    devices: Mapped[List["Device"]] = relationship(back_populates="room", lazy="joined")

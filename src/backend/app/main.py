@@ -127,12 +127,14 @@ def create_device(payload: DeviceCreateDTO, db: Session = Depends(get_db)):
             detail="Device id or name already exists"
         )
     
-    # Create new device
-    device = Device(device_id=payload.device_id, name=payload.name)
-    db.add(device)          # Stage for INSERT
-    db.commit()             # Execute INSERT
-    db.refresh(device)      # Reload from DB (get auto-generated ID)
-    return device
+    device = get_device_service().create(payload)
+    if device:
+        return device
+    else:
+        raise HTTPException(
+            status_code=500, 
+            detail="Unable to create device"
+        )
 
 
 @router.get("/devices", response_model=list[DeviceOutDTO])

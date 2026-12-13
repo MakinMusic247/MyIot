@@ -30,7 +30,7 @@ import type { Device } from '../data/devices';
 
 const INITIAL_PAGE_SIZE = 10;
 
-export default function DevicesList() {
+export default function DevicesPage() {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -155,7 +155,7 @@ export default function DevicesList() {
 
   const handleRowClick = React.useCallback<GridEventListener<'rowClick'>>(
     ({ row }) => {
-      navigate(`/devices/${row.id}`);
+      navigate(`/devices/${row.device_id}`);
     },
     [navigate],
   );
@@ -226,6 +226,7 @@ export default function DevicesList() {
       { 
         field: 'outputs', headerName: 'Outputs', width: 140,
         valueGetter: (_value, row) => (row.outputs ?? []).map((i) => `${i.name}`).join(', '), 
+        // valueGetter: (_value, row) => ((row.outputs?.length ?? 0) > 0 ? JSON.stringify(row.outputs) : "None")
       },
       {
         field: 'created_at',
@@ -271,7 +272,7 @@ export default function DevicesList() {
   return (
     <PageContainer
       title={pageTitle}
-      breadcrumbs={[{ title: pageTitle }]}
+      // breadcrumbs={[{ title: pageTitle }]}
       actions={
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
           <Tooltip title="Reload data" placement="right" enterDelay={1000}>

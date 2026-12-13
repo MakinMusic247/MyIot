@@ -22,47 +22,42 @@ class DeviceStatus(str, Enum):
     DELETED = "deleted"     # device is deleted
 
 
+class DeviceAction(BaseModel):
+    id: int          # id of action (must be unique)
+    name: str        # label for action e.g. "on", "off", "timer" etc
+
+
 class DeviceInput(BaseModel):
     """Schema for a device's inputs (sensor, unit)"""
-    Sensor: str     # Name of the sensor (e.g. "DHT22")
-    Metric: str     # Type of measurement (e.g. "Temperature")
-    Unit: str       # Unit of measurement (e.g. "°C")    
+    sensor: str     # Name of the sensor (e.g. "DHT22")
+    metric: str     # Type of measurement (e.g. "Temperature")
+    unit: str       # Unit of measurement (e.g. "°C")    
 
 class DeviceOutput(BaseModel):
     """Schema for a device's outputs (e.g. airconditioner remote control)"""
-    Ouput: str              # Name of the output (e.g. "Airconditioner")
-    actions: list[str]      # List of actions (e.g. "on", "off", "timer") 
+    output: str                                                     # Name of the output (e.g. "Airconditioner")
+    actions: list[DeviceAction] = Field(default_factory=list)       # List of actions (e.g. "on", "off", "timer") 
+      
 
-
-
-# class Device(BaseModel):
-#     """Schema for an IoT device connected to MyIot"""
-#     device_id: str = Field(min_length=3, max_length=255)    # unique id of the device
-#     name: str = Field(min_length=3, max_length=50)          # name of the device
-#     ip: str | None                                          # IP address of device
-#     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
-#     outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
-#     room: str | None = Field(min_length=3, max_length=100)  # room that the device is in 
-#     created_at: object                                      # datetime the device was first connected
-#     last_updated: object                                    # datetime the device was last connected
-#     is_active: bool                                         # if the device is currently connected        
-    
 
 # Device Data Transfer Objects (DTOs). Exposed in API swagger doc. Only expose properties that are needed by the API. Internal database schema (./models.py) are kept hidden
 
 class DeviceCreateDTO(BaseModel):
     """Schema for creating a device."""
-    device_id: str = Field(min_length=1, max_length=255)    # unique id of the device
-    name: str = Field(min_length=3, max_length=50)          # name of the device
-    ip: str | None                                          # IP address of device
-    inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
-    outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
-    room: str | None = Field(min_length=3, max_length=100)  # room that the device is in 
+    device_id: str = Field(min_length=1, max_length=255)        # unique id of the device
+    name: str = Field(min_length=3, max_length=50)              # name of the device
+    ip: str | None = None                                       # IP address of device
+    inputs: list[DeviceInput] = Field(default_factory=list)     # list of device inputs (sensors)
+    outputs: list[DeviceOutput] = Field(default_factory=list)   # list of device outputs (actuators)
+    room_id: int | None = None
 
 
 class DeviceUpdateDTO(BaseModel):
     """Schema for updating a device (all fields optional)."""
     name: str | None = Field(default=None, min_length=3, max_length=50)
+    inputs: list[DeviceInput] = Field(default_factory=list)     # list of device inputs (sensors)
+    outputs: list[DeviceOutput] = Field(default_factory=list)   # list of device outputs (actuators)
+    room_id: int | None = None
 
 
 class DeviceOutDTO(BaseModel):
@@ -73,7 +68,7 @@ class DeviceOutDTO(BaseModel):
     name: str = Field(min_length=3, max_length=50)          # name of the device
     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
     outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
-    room: str | None = Field(min_length=3, max_length=100)  # room that the device is in 
+    room_id: int | None                                     # room that the device is in 
     created_at: object                                      # datetime the device was first connected
     last_updated: object                                    # datetime the device was last connected
     is_active: bool                                         # if the device is currently connected 

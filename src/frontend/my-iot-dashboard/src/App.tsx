@@ -18,6 +18,7 @@ import RoomsPage from './pages/RoomsPage'
 import RoomShow from './features/rooms/RoomShow';
 import RoomEdit from './features/rooms/RoomEdit';
 import RoomForm from './features/rooms/RoomForm';
+import RulesPage from './pages/RulesPage';
 
 // import dashboard template
 import CssBaseline from '@mui/material/CssBaseline';
@@ -73,6 +74,22 @@ const router = createHashRouter([
       {
         path: '/rooms/:roomId/edit',
         Component: RoomEdit,
+      },
+      {
+        path: '/rules',
+        Component: RulesPage,
+      },
+      {
+        path: '/rules/:ruleId',
+        Component: RulesPage, // TODO
+      },
+      {
+        path: '/rules/new',
+        Component: RulesPage, // TODO
+      },
+      {
+        path: '/rules/:ruleId/edit',
+        Component: RulesPage, // TODO
       },
       // Fallback route for the example routes in dashboard sidebar items
       {
