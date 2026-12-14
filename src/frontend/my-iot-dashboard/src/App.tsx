@@ -64,10 +64,10 @@ const router = createHashRouter([
         path: '/rooms',
         Component: RoomsPage,
       },
-      {
-        path: '/rooms/:roomId',
-        Component: RoomsPage,
-      },
+      // {
+      //   path: '/rooms/:roomId',
+      //   Component: RoomsPage,
+      // },
       {
         path: '/rooms/new',
         Component: RoomCreate,
@@ -80,18 +80,18 @@ const router = createHashRouter([
         path: '/rules',
         Component: RulesPage,
       },
-      {
-        path: '/rules/:ruleId',
-        Component: RulesPage, // TODO
-      },
-      {
-        path: '/rules/new',
-        Component: RulesPage, // TODO
-      },
-      {
-        path: '/rules/:ruleId/edit',
-        Component: RulesPage, // TODO
-      },
+      // {
+      //   path: '/rules/:ruleId',
+      //   Component: RulesPage, // TODO
+      // },
+      // {
+      //   path: '/rules/new',
+      //   Component: RulesPage, // TODO
+      // },
+      // {
+      //   path: '/rules/:ruleId/edit',
+      //   Component: RulesPage, // TODO
+      // },
       // Fallback route for the example routes in dashboard sidebar items
       {
         path: '*',

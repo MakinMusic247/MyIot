@@ -3,6 +3,7 @@
     References:
         https://relation-graph.com/docs/start-react/
         https://relation-graph.com/examples/glowing-icon-node-tree/react/?fromGroupId=node
+        https://relation-graph.com/examples/simulated-data-flow-path/?lang=react
 */
 
 

@@ -163,7 +163,7 @@ export default function RulesPage() {
 
   const handleRowClick = React.useCallback<GridEventListener<'rowClick'>>(
     ({ row }) => {
-      navigate(`/rules/${row.id}`);
+      // navigate(`/rules/${row.id}`); // TODO: highlight rule in relationship chart
     },
     [navigate],
   );

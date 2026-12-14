@@ -61,7 +61,6 @@ export default function OverviewPage() {
             <CardView title='Sensors' text={devices.flatMap((d) => d.inputs).length.toString()}></CardView>
           </Grid>
           <Grid size={2}>
-            {rules.length > 0}
             <CardView title='Rules' text={rules.length.toString()}></CardView>
           </Grid>
           <Grid size={2}>

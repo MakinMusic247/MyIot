@@ -66,5 +66,6 @@ class Room(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[Optional[str]] = mapped_column(String(100), unique=True)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     devices: Mapped[List["Device"]] = relationship(back_populates="room", lazy="joined")

@@ -155,18 +155,18 @@ export default function RoomsList() {
 
   const handleRowClick = React.useCallback<GridEventListener<'rowClick'>>(
     ({ row }) => {
-      navigate(`/rooms/${row.id}`);
+      // navigate(`/rooms/${row.id}`); // TODO: highlight on indoor map
     },
     [navigate],
   );
 
   const handleCreateClick = React.useCallback(() => {
-    navigate('/rooms/new');
+    // navigate('/rooms/new');
   }, [navigate]);
 
   const handleRowEdit = React.useCallback(
     (room: Room) => () => {
-      navigate(`/rooms/${room.id}/edit`);
+      // navigate(`/rooms/${room.id}/edit`);
     },
     [navigate],
   );
@@ -215,12 +215,14 @@ export default function RoomsList() {
     [],
   );
 
-  const columns = React.useMemo<GridColDef[]>(
+  const columns = React.useMemo<GridColDef<Room>[]>(
     () => [
       { field: 'id', headerName: 'ID' },
-      { field: 'name', headerName: 'Name', width: 140 },
-      { field: 'sensors', headerName: 'Sensors' },
-      { field: 'outputs', headerName: 'Outputs' },
+      { field: 'name', headerName: 'Name', width: 240 },
+      {
+        field: 'device_ids', headerName: 'Devices', width: 100,
+        valueGetter: (_value, row) => (row.device_ids ?? []).length,
+      },
       {
         field: 'created_at',
         headerName: 'Date Created',

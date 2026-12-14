@@ -10,14 +10,15 @@ import uuid
 from datetime import datetime
 
 from app.core.database.database import SessionLocal, get_db
-from app.core.database.models import Device, Telemetry
-from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action, TelemetryOutDTO
+from app.core.database.models import Device, Telemetry, Room
+from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action, TelemetryOutDTO, RoomCreateDTO, RoomOutDTO
 from app.core.connectivity.mqtt.mqtt_client import MQTTClient
 from app.core.EventBus import EventBus, Event, get_event_bus
 from app.core.EventHandlers import DeviceTelemetryService
 from app.core.connectivity.ui.ui_service import UIService, get_ui_service
 from app.core.services.DeviceService import DeviceService, get_device_service
 from app.core.services.TelemetryService import TelemetryService, get_telemetry_service
+from app.core.services.RoomService import RoomService, get_room_service
 
 load_dotenv()
 
@@ -192,6 +193,47 @@ def list_devices(
                 service: TelemetryService = Depends(get_telemetry_service)
     ):
     return service.query(device_id, start, end, limit)
+
+
+
+#######################################################################################################
+# Room CRUD endpoints
+
+@router.post("/rooms", response_model=RoomOutDTO, status_code=status.HTTP_201_CREATED)
+def create_room(payload: RoomCreateDTO, db: Session = Depends(get_db)):
+    # Check for duplicates
+    existing = db.query(Room).filter(
+        (Room.name == payload.name)
+    ).first()
+    
+    if existing:
+        raise HTTPException(
+            status_code=400, 
+            detail="Room id or name already exists"
+        )
+    
+    room = get_room_service().create(payload)
+    if room:
+        return room
+    else:
+        raise HTTPException(
+            status_code=500, 
+            detail="Unable to create room"
+        )
+
+
+@router.get("/rooms", response_model=list[RoomOutDTO])
+def list_rooms(db: Session = Depends(get_db)):
+    return db.query(Room).order_by(Room.id.asc()).all()
+
+
+@router.get("rooms/{id}", response_model=RoomOutDTO)
+def get_device(id: int, db: Session = Depends(get_db)):
+    room = db.get(Room, id)  # Fast lookup by primary key
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+    return room
+
 
 
 

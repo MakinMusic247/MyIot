@@ -113,3 +113,20 @@ class Action(BaseModel):
     time: object                                            # Datetime of telemetry
     name: str | None                                        # name of action to be performed (e.g. "on")
     value: str | None                                       # value to send to the device (e.g. "1 hour")
+
+
+
+#################################################################################################################
+# Room schemas
+
+class RoomCreateDTO(BaseModel):
+    """Schema for creating a room."""
+    name: str = Field(min_length=1, max_length=100) # name of the room
+
+
+class RoomOutDTO(BaseModel):
+    """Schema for getting a room."""
+    id: int
+    name: str = Field(min_length=1, max_length=100)         # name of the room
+    created_at: object
+    device_ids: list[str] = Field(default_factory=list)     # list of device_ids connected to the room
