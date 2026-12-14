@@ -7,6 +7,9 @@ import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Stack from '@mui/material/Stack';
 import Tooltip from '@mui/material/Tooltip';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
+import Typography from '@mui/material/Typography';
 import type {
   GridColDef,
   GridFilterModel,
@@ -27,6 +30,10 @@ import {
   getMany as getRules,
 } from '../data/rules.tsx';
 import type { Rule } from '../data/rules.tsx';
+import RuleGraph from '../features/rules/RuleGraph.tsx';
+import { MOCK_RULES } from '../features/rules/RuleGraph.tsx';
+import RuleGraph1 from '../features/rules/RuleGraph1.tsx';
+import { useRules } from '../features/rules/useRules.tsx';
 
 const INITIAL_PAGE_SIZE = 10;
 
@@ -34,6 +41,7 @@ export default function RulesPage() {
   const { pathname } = useLocation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const rules = useRules();
 
   const dialogs = useDialogs();
   const notifications = useNotifications();
@@ -226,7 +234,7 @@ export default function RulesPage() {
       { field: 'window_seconds', headerName: 'Window (s)' },
       { field: 'cooldown_seconds', headerName: 'Cooldown (s)' },
       { field: 'severity', headerName: 'Severity' },
-      { 
+      {
         field: 'actions', headerName: 'Actions', width: 240,
         valueGetter: (_value, row) => (row.actions ?? []).length,
       },
@@ -259,56 +267,66 @@ export default function RulesPage() {
         </Stack>
       }
     >
-      <Box sx={{ flex: 1, width: '100%' }}>
-        {error ? (
-          <Box sx={{ flexGrow: 1 }}>
-            <Alert severity="error">{error.message}</Alert>
-          </Box>
-        ) : (
-          <DataGrid
-            rows={rowsState.rows}
-            rowCount={rowsState.rowCount}
-            columns={columns}
-            pagination
-            sortingMode="server"
-            filterMode="server"
-            paginationMode="server"
-            paginationModel={paginationModel}
-            onPaginationModelChange={handlePaginationModelChange}
-            sortModel={sortModel}
-            onSortModelChange={handleSortModelChange}
-            filterModel={filterModel}
-            onFilterModelChange={handleFilterModelChange}
-            disableRowSelectionOnClick
-            onRowClick={handleRowClick}
-            loading={isLoading}
-            initialState={initialState}
-            showToolbar
-            pageSizeOptions={[5, INITIAL_PAGE_SIZE, 25]}
-            sx={{
-              [`& .${gridClasses.columnHeader}, & .${gridClasses.cell}`]: {
-                outline: 'transparent',
-              },
-              [`& .${gridClasses.columnHeader}:focus-within, & .${gridClasses.cell}:focus-within`]:
+
+      <Stack spacing={2}>
+
+        {/* <RuleGraph1 rules={rules} /> */}
+
+
+        <Box sx={{ flex: 1, width: '100%' }}>
+          {error ? (
+            <Box sx={{ flexGrow: 1 }}>
+              <Alert severity="error">{error.message}</Alert>
+            </Box>
+          ) : (
+            <DataGrid
+              rows={rowsState.rows}
+              rowCount={rowsState.rowCount}
+              columns={columns}
+              pagination
+              sortingMode="server"
+              filterMode="server"
+              paginationMode="server"
+              paginationModel={paginationModel}
+              onPaginationModelChange={handlePaginationModelChange}
+              sortModel={sortModel}
+              onSortModelChange={handleSortModelChange}
+              filterModel={filterModel}
+              onFilterModelChange={handleFilterModelChange}
+              disableRowSelectionOnClick
+              onRowClick={handleRowClick}
+              loading={isLoading}
+              initialState={initialState}
+              showToolbar
+              pageSizeOptions={[5, INITIAL_PAGE_SIZE, 25]}
+              sx={{
+                [`& .${gridClasses.columnHeader}, & .${gridClasses.cell}`]: {
+                  outline: 'transparent',
+                },
+                [`& .${gridClasses.columnHeader}:focus-within, & .${gridClasses.cell}:focus-within`]:
                 {
                   outline: 'none',
                 },
-              [`& .${gridClasses.row}:hover`]: {
-                cursor: 'pointer',
-              },
-            }}
-            slotProps={{
-              loadingOverlay: {
-                variant: 'circular-progress',
-                noRowsVariant: 'circular-progress',
-              },
-              baseIconButton: {
-                size: 'small',
-              },
-            }}
-          />
-        )}
-      </Box>
+                [`& .${gridClasses.row}:hover`]: {
+                  cursor: 'pointer',
+                },
+              }}
+              slotProps={{
+                loadingOverlay: {
+                  variant: 'circular-progress',
+                  noRowsVariant: 'circular-progress',
+                },
+                baseIconButton: {
+                  size: 'small',
+                },
+              }}
+            />
+          )}
+        </Box>
+
+      </Stack>
+
+
     </PageContainer>
   );
 }

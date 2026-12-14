@@ -7,6 +7,7 @@ import {
   useQuery,
 } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
+import { RGProvider } from '@relation-graph/react';
 
 // Import components
 import OverviewPage from './pages/OverviewPage'
@@ -126,7 +127,9 @@ export default function MyApp(props: { disableCustomTheme?: boolean }) {
         <ReactQueryDevtools />
         <NotificationsProvider>
           <DialogsProvider>
-            <RouterProvider router={router} />
+            <RGProvider>
+              <RouterProvider router={router} />
+            </RGProvider>
           </DialogsProvider>
         </NotificationsProvider>
       </QueryClientProvider>

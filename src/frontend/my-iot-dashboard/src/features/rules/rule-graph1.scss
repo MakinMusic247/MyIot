@@ -1,0 +1,211 @@
+.my-graph {
+
+    .relation-graph {
+        .rg-map {
+            /* Core background settings */
+            background-color: #000;
+            /* Fallback black */
+
+            /* Multi-layer background gradient overlay.
+                The browser renders from top to bottom in writing order (the first one is on top).
+                */
+            background-image:
+                radial-gradient(circle at 20% 30%,
+                    rgba(0, 183, 255, 0.2) 0%,
+                    transparent 50%),
+                radial-gradient(ellipse at center,
+                    #0b001a 0%,
+                    #000000 100%);
+
+            // background: radial-gradient(circle at center, #000000, #00111a, #002233, #00334d, #004466);
+            background: transparent !important;
+
+        }
+
+        .rg-toolbar {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: white;
+        }
+
+        .rg-node-peel {
+            .rg-node {
+                background-color: #001a26;
+                border: 1px solid #00ffff;
+                box-shadow: 0 0 5px #00ffff;
+                border-radius: 20%;
+
+                display: flex;
+                align-items: center;
+                justify-content: center;
+
+                .rg-node-text {
+                    font-size: 34px; // text size: change this
+                    line-height: 1.2;
+                    text-align: center;
+                    white-space: nowrap; // keep each label on one line
+                    color: #fff;
+                }
+
+                &:hover {
+                    box-shadow: 0 0 0 5px rgba(251, 253, 253, 0.6);
+                }
+
+                .my-icon-node {
+                    color: #fff;
+                    animation: color-pulse 3s ease-in-out infinite;
+                    font-size: 12px;
+                    padding: 5px 20px;
+                }
+            }
+
+            @keyframes color-pulse {
+                0% {
+                    color: #017c97;
+                }
+
+                50% {
+                    color: #ffffff;
+                }
+
+                100% {
+                    color: #017c97;
+                }
+            }
+        }
+
+        // Node selected state (in 3.x, .rg-node-checked is applied to .rg-node-peel)
+        .rg-node-peel.rg-node-checked {
+
+            // Override internal .rg-node styles
+            .rg-node {
+                box-shadow: 0 0 0 5px #00bb00;
+            }
+        }
+
+        .rg-line-peel {
+
+            // 1. Background line: acts as a glowing pipe
+            .rg-line-bg {
+                stroke-width: 6px;
+                stroke: #017c97;
+                /* fallback */
+                opacity: 0.8;
+
+                &:hover {
+                    stroke: #00bb00;
+                }
+            }
+
+            // 2. Particle (if it's a circle or a shortened rg-line)
+            // If you can only use path.rg-line, we can use stroke-dasharray to make it a small dot
+            .rg-line {
+                stroke: rgb(111, 247, 251);
+            }
+
+            .rg-line-label {
+                display: none;
+                background: #000;
+                color: #0ff;
+                border: 1px solid #0ff;
+                font-family: monospace;
+                text-transform: uppercase;
+            }
+
+            // Assuming you have a circle with class="rg-dot" in that <g>
+            .my-dot {
+                offset-path: var(--rg-line-path); // Directly read variable from HTML style
+                offset-distance: 0%;
+                animation: ride-path var(--my-step-time) linear infinite;
+                fill: #fff;
+                border-radius: 50%;
+                filter:
+                    drop-shadow(0 0 4px rgba(0, 210, 255, 0.8)) drop-shadow(0 0 8px rgba(0, 210, 255, 0.6)) drop-shadow(0 0 16px rgba(0, 210, 255, 0.4));
+            }
+
+            @keyframes ride-path {
+                0% {
+                    offset-distance: 0%;
+                }
+
+                100% {
+                    offset-distance: 100%;
+                }
+            }
+        }
+
+        .rg-line-peel.rg-line-checked {
+            .rg-line-label {
+                display: block;
+            }
+        }
+
+        .rg-node-peel.my-draw-path-animation {
+            .rg-node {
+                border: #fbfba2 1px solid;
+                box-shadow: 0 0 0 5px #00bb00;
+
+                .my-icon-node {
+                    color: #fbfba2;
+                    animation: none;
+                }
+            }
+        }
+
+        .my-draw-path-animation {
+            .rg-line-peel {
+                .rg-line-bg {
+                    stroke-width: 4px;
+                    stroke: #0ff;
+                    /* fallback */
+                    opacity: 0.8;
+                }
+
+                .rg-line {
+                    stroke: #00bb00;
+                    stroke-width: 10px;
+                    animation: draw-line var(--my-step-time) linear 1;
+                    animation-fill-mode: forwards;
+                    stroke-dasharray: var(--my-line-path-length);
+                    stroke-dashoffset: var(--my-line-path-length); // Initial state: completely hidden
+                }
+
+                @keyframes draw-line {
+                    0% {
+                        stroke-dashoffset: var(--my-line-path-length);
+                    }
+
+                    100% {
+                        stroke-dashoffset: 0;
+                    }
+                }
+            }
+        }
+
+        .my-draw-path-animation.reverse-line {
+            .rg-line-peel {
+                .rg-line {
+                    stroke: #00bb00;
+                    stroke-width: 10px;
+                    animation: draw-line-reverse var(--my-step-time) linear 1;
+                    animation-fill-mode: forwards;
+                    stroke-dasharray: var(--my-line-path-length);
+                    stroke-dashoffset: calc(var(--my-line-path-length) * -1); // Initial state: completely hidden
+                }
+
+                @keyframes draw-line-reverse {
+                    0% {
+                        stroke-dashoffset: calc(var(--my-line-path-length) * -1);
+                    }
+
+                    100% {
+                        stroke-dashoffset: 0;
+                    }
+                }
+
+                .my-dot {
+                    animation-direction: reverse;
+                }
+            }
+        }
+    }
+}
