@@ -12,8 +12,9 @@ from typing import Dict, Any
 from app.core.EventBus import Event
 from app.core.connectivity.ui.ui_service import UIService, get_ui_service
 from app.core.services.TelemetryService import TelemetryService, get_telemetry_service
+from app.core.services.DeviceService import DeviceService, get_device_service
 from app.core.database.models import Telemetry
-from app.core.database.schemas import TelemetryDTO
+from app.core.database.schemas import TelemetryDTO, DeviceCreateDTO
 
 logger = logging.getLogger(__name__)
 
@@ -31,10 +32,23 @@ class DeviceTelemetryService:
         """ initial device connection - check if already exists or add to database with status = pending """
         payload = event.payload
         device_id = payload.get("device_id")
+        message = payload.get("raw_message")
 
         logger.info(f"Device with {device_id} connected. Checking if registered")
+        print(f"Device with {device_id} connected. Checking if registered")
+        print("message: ", message)
 
-        # TODO: check device in database and add if not already exists
+        existing = get_device_service().get(device_id)
+        if existing:
+            logger.info(f"Device {device_id} already exists")
+            return
+
+        # convert payload raw json into json object --> DeviceCreateDTO
+        data_dict = json.loads(message)
+        device = DeviceCreateDTO(**data_dict)
+        
+        new_device = get_device_service().create(device)
+        return new_device
 
     
     async def on_device_telemetry(self, event:Event) -> None:

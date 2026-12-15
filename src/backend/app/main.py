@@ -145,7 +145,8 @@ def list_devices(db: Session = Depends(get_db)):
 
 @router.get("devices/{device_id}", response_model=DeviceOutDTO)
 def get_device(device_id: str, db: Session = Depends(get_db)):
-    device = db.get(Device, device_id)  # Fast lookup by primary key
+    # device = db.get(Device, device_id)  # Fast lookup by primary key
+    device = db.query(Device).filter((Device.device_id == device_id)).first()
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
     return device
@@ -153,7 +154,8 @@ def get_device(device_id: str, db: Session = Depends(get_db)):
 
 @router.put("/devices/{device_id}", response_model=DeviceOutDTO)
 def update_device(device_id: str, payload: DeviceUpdateDTO, db: Session = Depends(get_db)):
-    device = db.get(Device, device_id)
+    # device = db.get(Device, device_id)
+    device = db.query(Device).filter((Device.device_id == device_id)).first()
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
     
@@ -171,7 +173,8 @@ def update_device(device_id: str, payload: DeviceUpdateDTO, db: Session = Depend
 
 @router.delete("/devices/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_device(device_id: str, db: Session = Depends(get_db)):
-    device = db.get(Device, device_id)
+    # device = db.get(Device, device_id)
+    device = db.query(Device).filter((Device.device_id == device_id)).first()
     if not device:
         raise HTTPException(status_code=404, detail="Device not found")
     

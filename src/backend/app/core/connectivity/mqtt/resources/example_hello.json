@@ -1,7 +1,7 @@
 {
     "device_id": "0",
+    "name": "esp32-s3-0",
     "ver": "1",
-    "type": "input",
     "inputs": [ 
         {
             "sensor": "DHT22",
