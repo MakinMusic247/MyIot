@@ -7,9 +7,9 @@
 '''
 
 from typing import Optional
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_serializer
 from enum import Enum
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 #################################################################################################################
@@ -55,8 +55,8 @@ class DeviceCreateDTO(BaseModel):
 class DeviceUpdateDTO(BaseModel):
     """Schema for updating a device (all fields optional)."""
     name: str | None = Field(default=None, min_length=3, max_length=50)
-    inputs: list[DeviceInput] = Field(default_factory=list)     # list of device inputs (sensors)
-    outputs: list[DeviceOutput] = Field(default_factory=list)   # list of device outputs (actuators)
+    # inputs: list[DeviceInput] = Field(default_factory=list)     # list of device inputs (sensors)
+    # outputs: list[DeviceOutput] = Field(default_factory=list)   # list of device outputs (actuators)
     room_id: int | None = None
 
 
@@ -65,7 +65,7 @@ class DeviceOutDTO(BaseModel):
     model_config = ConfigDict(from_attributes=True)         # Allows building the DTO from the base Device model
 
     device_id: str = Field(min_length=1, max_length=255)    # unique id of the device
-    name: str = Field(min_length=3, max_length=50)          # name of the device
+    name: str = Field(max_length=100)                       # name of the device
     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
     outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
     room_id: int | None                                     # room that the device is in 
@@ -104,6 +104,13 @@ class TelemetryOutDTO(BaseModel):
     value: float            # telemetry values  (e.g. 22.5, "63")
     unit: str | None        # telemetry units   (e.g. "°C", "%")
 
+    # ensure that timestamp field contains timezone information (stripped by LiteDB)
+    @field_serializer("ts")
+    def _ts_utc(self, v: datetime) -> str:
+        if v.tzinfo is None:
+            v = v.replace(tzinfo=timezone.utc)
+        return v.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
 
 
 
@@ -130,3 +137,86 @@ class RoomOutDTO(BaseModel):
     name: str = Field(min_length=1, max_length=100)         # name of the room
     created_at: object
     device_ids: list[str] = Field(default_factory=list)     # list of device_ids connected to the room
+
+
+
+#################################################################################################################
+# Rule schemas
+
+class RuleSeverity(str, Enum):
+    """Severity of Rules"""
+    LOW = "low"
+    MEDUIM = "medium"
+    HIGH = "high"
+
+class RuleActionType(str, Enum):
+    """Rule Action Types"""
+    NONE = "none"
+    ALERT = "alert"     # create an alert (notification/email/message etc)
+    ACTION = "action"   # trigger an action (turn on actuator etc)
+
+class RuleAlertChannel(str, Enum):
+    """Channels to alert of rule condition being matched"""
+    NONE = "none"
+    NOTIFICATION = "notification"
+    EMAIL = "email"
+    MESSAGE = "message"
+
+class Operator(str, Enum):
+    """Operator types for rules ( '>' | '<' | '>=' | '<=' | '=' | '!=' )"""
+    GREATER_THAN = ">"
+    LESS_THAN = "<"
+    GREATER_THAN_OR_EQUAL_TO = ">="
+    LESS_THAN_OR_EQUAL_TO = "<="
+    EQUAL = "="
+    NOT_EQUAL = "!="
+
+
+
+class RuleAction(BaseModel):
+    type: RuleActionType = Field(default=RuleActionType.NONE)
+    alert_channel: RuleAlertChannel = Field(default=RuleAlertChannel.NONE)
+    rule_id: int | None
+    action_id: int | None
+
+
+
+class RuleDTO(BaseModel):
+    """Schema for creating a rule."""
+    model_config = ConfigDict(from_attributes=True)                 # Allows building the DTO from the base model
+
+    id: int | None
+    name: str = Field(min_length=1, max_length=100)                 # name of the rule
+    description: str | None = Field(max_length=300)   # description
+    label: str | None = Field(max_length=300)         # a label for notification/alerts if rule condition met
+
+    device_ids: list[str] | None = Field(default_factory=list)      # list of device ids that trigger the rule
+    metric: str = Field()                                           # the metric to track (e.g. temperature, humidity) 
+    operator: Operator = Field(default=Operator.EQUAL)              # operator that compares actual value to threshold 
+    threshold: int = Field()                                        # threshold value to compare to actual
+    window_seconds: int = Field(default=1)                          # how long the condition persists before action
+    cooldown_seconds: int = Field(default=1)                        # minimum time between repeated alerts for the same rule
+
+    severity: str | None = Field(default="low")                     # level of severity
+    actions: list[RuleAction]                                       # list of actions to undertake
+
+    created_at: object
+
+
+
+#################################################################################################################
+# Notification schemas
+
+class NotificationDTO(BaseModel):
+    """Notification schema"""
+    model_config = ConfigDict(from_attributes=True)                 # Allows building the DTO from the base model
+
+    id: int | None
+
+    message: str = Field(min_length=1, max_length=300)              # the notification message
+
+    context_id: int | None = Field()                                # id of the sender/trigger
+    context_type: int | None = Field()                              # type of the sender/trigger (e.g. device, rule, room, etc)
+
+    created_at: object                                              # time created
+    read_at: object                                                 # None if not read

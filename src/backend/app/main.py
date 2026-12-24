@@ -10,8 +10,8 @@ import uuid
 from datetime import datetime
 
 from app.core.database.database import SessionLocal, get_db
-from app.core.database.models import Device, Telemetry, Room
-from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action, TelemetryOutDTO, RoomCreateDTO, RoomOutDTO
+from app.core.database.models import Device, Telemetry, Room, Rule
+from app.core.database.schemas import DeviceCreateDTO, DeviceUpdateDTO, DeviceOutDTO, TelemetryDTO, Action, TelemetryOutDTO, RoomCreateDTO, RoomOutDTO, RuleDTO
 from app.core.connectivity.mqtt.mqtt_client import MQTTClient
 from app.core.EventBus import EventBus, Event, get_event_bus
 from app.core.EventHandlers import DeviceTelemetryService
@@ -19,6 +19,7 @@ from app.core.connectivity.ui.ui_service import UIService, get_ui_service
 from app.core.services.DeviceService import DeviceService, get_device_service
 from app.core.services.TelemetryService import TelemetryService, get_telemetry_service
 from app.core.services.RoomService import RoomService, get_room_service
+from app.core.services.RuleService import RuleService, get_rule_service
 
 load_dotenv()
 
@@ -143,7 +144,7 @@ def list_devices(db: Session = Depends(get_db)):
     return db.query(Device).order_by(Device.id.asc()).all()
 
 
-@router.get("devices/{device_id}", response_model=DeviceOutDTO)
+@router.get("/devices/{device_id}", response_model=DeviceOutDTO)
 def get_device(device_id: str, db: Session = Depends(get_db)):
     # device = db.get(Device, device_id)  # Fast lookup by primary key
     device = db.query(Device).filter((Device.device_id == device_id)).first()
@@ -237,6 +238,67 @@ def get_device(id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Room not found")
     return room
 
+
+@router.delete("/rooms/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_room(id: int, db: Session = Depends(get_db)):
+    room = db.get(Room, id)
+    if not room:
+        raise HTTPException(status_code=404, detail="Room not found")
+    
+    db.delete(room)     # Mark for deletion
+    db.commit()         # Execute DELETE
+    return None         # 204 responses have no body
+
+
+
+#######################################################################################################
+# Rules CRUD endpoints
+
+@router.post("/rules", response_model=RuleDTO, status_code=status.HTTP_201_CREATED)
+def create_rule(payload: RuleDTO, db: Session = Depends(get_db)):
+    # Check for duplicates
+    existing = db.query(Rule).filter(
+        (Rule.name == payload.name)
+    ).first()
+    
+    if existing:
+        raise HTTPException(
+            status_code=400, 
+            detail="Rule id or name already exists"
+        )
+    
+    rule = get_rule_service().create(payload)
+    if rule:
+        return rule
+    else:
+        raise HTTPException(
+            status_code=500, 
+            detail="Unable to create rule"
+        )
+
+
+@router.get("/rules", response_model=list[RuleDTO])
+def list_rules(db: Session = Depends(get_db)):
+    return db.query(Rule).order_by(Rule.id.asc()).all()
+
+
+@router.get("rules/{id}", response_model=RuleDTO)
+def get_rule(id: int, db: Session = Depends(get_db)):
+    rule = db.get(Rule, id)  # Fast lookup by primary key
+    if not rule:
+        raise HTTPException(status_code=404, detail="Rule not found")
+    return rule
+
+
+@router.delete("/rules/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_rule(id: int, db: Session = Depends(get_db)):
+    rule = db.get(Rule, id)
+    if not rule:
+        raise HTTPException(status_code=404, detail="Rule not found")
+    
+    db.delete(rule)     # Mark for deletion
+    db.commit()         # Execute DELETE
+    return None         # 204 responses have no body
 
 
 

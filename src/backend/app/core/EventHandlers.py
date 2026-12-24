@@ -30,25 +30,34 @@ class DeviceTelemetryService:
 
     async def on_device_connected(self, event:Event) -> None:
         """ initial device connection - check if already exists or add to database with status = pending """
-        payload = event.payload
-        device_id = payload.get("device_id")
-        message = payload.get("raw_message")
+        try:
+            payload = event.payload
+            print("device connected: ", payload)
+            device_id = payload.get("device_id")
+            message = payload.get("raw_message")
 
-        logger.info(f"Device with {device_id} connected. Checking if registered")
-        print(f"Device with {device_id} connected. Checking if registered")
-        print("message: ", message)
+            logger.info(f"Device with {device_id} connected. Checking if registered")
+            print(f"Device with {device_id} connected. Checking if registered")
+            print("message: ", message)
 
-        existing = get_device_service().get(device_id)
-        if existing:
-            logger.info(f"Device {device_id} already exists")
-            return
+            existing = get_device_service().get(device_id)
+            if existing:
+                logger.info(f"Device {device_id} already exists")
+                print(f"Device {device_id} already exists")
+                return None
 
-        # convert payload raw json into json object --> DeviceCreateDTO
-        data_dict = json.loads(message)
-        device = DeviceCreateDTO(**data_dict)
+            # convert payload raw json into json object --> DeviceCreateDTO
+            data_dict = json.loads(message)
+            device = DeviceCreateDTO(**data_dict)
+            
+            new_device = get_device_service().create(device)
+            print(f"Device created: {new_device}")
+            return new_device
         
-        new_device = get_device_service().create(device)
-        return new_device
+        except Exception as ex:
+            logger.error(f"Error: {ex}")
+
+        return None
 
     
     async def on_device_telemetry(self, event:Event) -> None:

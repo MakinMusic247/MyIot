@@ -11,8 +11,8 @@ export async function fetchRules(): Promise<Rule[]> {
 }
 
 
-export async function fetchRule(roomId: number): Promise<Rule> {
-    const res = await fetch(`/api/Rules?id=${encodeURIComponent(roomId)}`);
+export async function fetchRule(ruleId: number): Promise<Rule> {
+    const res = await fetch(`/api/rules/${encodeURIComponent(ruleId)}`);
     if (!res.ok) throw new Error(`Rule request failed: ${res.status}`);
     return res.json();
 }

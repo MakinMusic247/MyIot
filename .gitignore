@@ -3,7 +3,9 @@
 .env.*
 !.env.example
 mosquitto/config/passwd
+mosquitto/passwd
 src/mosquitto/config/passwd
+src/mosquitto/passwd
  
 # --- Runtime data (SQLite database + WAL files) ---
 data/

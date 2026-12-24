@@ -218,13 +218,13 @@ export default function DevicesPage() {
   const columns = React.useMemo<GridColDef<Device>[]>(
     () => [
       { field: 'device_id', headerName: 'ID', width: 80 },
-      { field: 'name', headerName: 'Name', width: 180 },
+      { field: 'name', headerName: 'Name', width: 160 },
       { 
-        field: 'inputs', headerName: 'Sensors', width: 240,
+        field: 'inputs', headerName: 'Sensors', width: 180,
         valueGetter: (_value, row) => (row.inputs ?? []).map((i) => `${i.metric} (${i.unit})`).join(', '),
       },
       { 
-        field: 'outputs', headerName: 'Outputs', width: 140,
+        field: 'outputs', headerName: 'Outputs', width: 180,
         valueGetter: (_value, row) => (row.outputs ?? []).map((i) => `${i.name}`).join(', '), 
         // valueGetter: (_value, row) => ((row.outputs?.length ?? 0) > 0 ? JSON.stringify(row.outputs) : "None")
       },
@@ -233,7 +233,7 @@ export default function DevicesPage() {
         headerName: 'Date connected',
         type: 'date',
         valueGetter: (value) => value && new Date(value),
-        width: 120,
+        width: 100,
       },
       {
         field: 'type',
@@ -282,13 +282,13 @@ export default function DevicesPage() {
               </IconButton>
             </div>
           </Tooltip>
-          <Button
+          {/* <Button
             variant="contained"
             onClick={handleCreateClick}
             startIcon={<AddIcon />}
           >
             Create
-          </Button>
+          </Button> */}
         </Stack>
       }
     >

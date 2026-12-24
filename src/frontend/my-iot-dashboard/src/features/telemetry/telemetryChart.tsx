@@ -25,7 +25,7 @@ import type { Device, DeviceInput, DeviceOutput } from '../../data/devices';
 import { fetchTelemetry } from '../../api/telemetry';
 
 
-export type TimeRange = '1d' | '1w' | '1m' | '1y'; // time range filters
+export type TimeRange = '1d' | '1w' | '1m' | '1y' | 'live'; // time range filters
 
 
 interface TelemetryChartProps {
@@ -38,7 +38,7 @@ interface TelemetryChartProps {
 const timeZone = 'Australia/Sydney';
 
 const RANGE_MS: Record<TimeRange, number> = {
-    '1d': 86_400_000, '1w': 7 * 86_400_000, '1m': 30 * 86_400_000, '1y': 365 * 86_400_000,
+    '1d': 86_400_000, '1w': 7 * 86_400_000, '1m': 30 * 86_400_000, '1y': 365 * 86_400_000, 'live': 60_000,
 };
 
 
@@ -50,12 +50,12 @@ export default function TelemetryChart({ device, telemetry, range }: TelemetryCh
     const metrics = device.inputs?.map((d) => d.metric) ?? [];
     const units = device.inputs?.map((d) => d.unit) ?? [];
 
-
     /* Fetch telemetry data from backend */
     const { data: history = [], isLoading, error } = useQuery({
         queryKey: ['telemetry', device.device_id, range],
         queryFn: () => fetchTelemetry(device.device_id, range),
         placeholderData: keepPreviousData,
+        enabled: range !== 'live',
     });
 
 
@@ -64,9 +64,12 @@ export default function TelemetryChart({ device, telemetry, range }: TelemetryCh
 
         const live_samples = telemetry[device_id] ?? []; // get the telemetry from the relevant device only
 
+        const live_cutoff = Date.now() - RANGE_MS[range]; // time to cutoff the live chart
+
         /* check the selected time range and select historical or live data */
         let samples: TelemetrySample[] = []
-        if(range === '1d') samples = mergeSamples(history, live_samples); // if 1d time range - combine last 24 hours + live telemetry
+        if(range == 'live') samples = mergeSamples([], live_samples).filter((s) => Date.parse(s.ts) >= live_cutoff); // take all
+        else if(range === '1d') samples = mergeSamples(history, live_samples); // if 1d time range - combine last 24 hours + live telemetry
         else samples = mergeSamples(history, []); // else just take history
 
         /* Get the time axis - a sorted shared timeline from this device's telemetry timestamps */
@@ -99,6 +102,8 @@ export default function TelemetryChart({ device, telemetry, range }: TelemetryCh
             position: i === 0 ? ('left' as const) : ('right' as const),
             labelStyle: { transform: 'rotate(0deg)' },
             width: 35,
+            min: Math.min(...samples.map((s) => s.value)) - 5, 
+            max: Math.max(...samples.map((s) => s.value)) + 5,
         }));
 
 
@@ -132,7 +137,7 @@ export default function TelemetryChart({ device, telemetry, range }: TelemetryCh
                             min: xMin,
                             max: xMax,
                             valueFormatter: (d: Date) =>
-                                range === '1d'
+                                range === '1d' || range === 'live'
                                     ? d.toLocaleTimeString()
                                     : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
                         }]}

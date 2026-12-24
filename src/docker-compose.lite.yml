@@ -33,11 +33,15 @@ services:
     image: eclipse-mosquitto:2
     container_name: mosquitto
     restart: unless-stopped
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
     ports:
       - "1883:1883"   # Default MQTT port
-      - "9001:9001"   # MQTT over WebSockets
     volumes:
       - ./mosquitto/config:/mosquitto/config:ro
+      - ./mosquitto/entrypoint.sh:/entrypoint.sh:ro
     mem_limit: 64m
     logging: *default-logging
 

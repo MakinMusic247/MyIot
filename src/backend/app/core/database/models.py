@@ -69,3 +69,38 @@ class Room(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     devices: Mapped[List["Device"]] = relationship(back_populates="room", lazy="joined")
+
+
+class Rule(Base):
+    __tablename__ = "rules"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    description: Mapped[Optional[str]] = mapped_column(String(300))
+    label: Mapped[Optional[str]] = mapped_column(String(300))
+    
+    device_ids: Mapped[Optional[str]] = mapped_column(default=list)
+    metric: Mapped[str] = mapped_column()
+    operator: Mapped[str] = mapped_column()
+    threshold: Mapped[int] = mapped_column()
+    window_seconds: Mapped[Optional[int]] = mapped_column(default=1)
+    cooldown_seconds: Mapped[Optional[int]] = mapped_column(default=1)
+
+    severity: Mapped[str | None] = mapped_column()
+    actions: Mapped[Optional[List[dict]]]  = mapped_column(JSON, default=list)
+
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+    message: Mapped[Optional[str]] = mapped_column(String(300))     # the notification message
+
+    context_id: Mapped[Optional[int]] = mapped_column()             # id of the sender/trigger
+    context_type: Mapped[Optional[str]] = mapped_column()           # type of the sender/trigger (e.g. device, rule, room, etc)
+
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)    # time created
+    read_at: Mapped[datetime | None] = mapped_column()              # None if not read
+

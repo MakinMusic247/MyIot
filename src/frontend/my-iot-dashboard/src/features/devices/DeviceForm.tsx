@@ -179,7 +179,7 @@ export default function DeviceForm(props: DeviceFormProps) {
               fullWidth
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }} sx={{ display: 'flex' }}>
+          {/* <Grid size={{ xs: 12, sm: 6 }} sx={{ display: 'flex' }}>
             <TextField
               type="number"
               value={formValues.device_id ?? ''}
@@ -190,7 +190,7 @@ export default function DeviceForm(props: DeviceFormProps) {
               helperText={formErrors.device_id ?? 'Unique id of the device'}
               fullWidth
             />
-          </Grid>
+          </Grid> */}
           
           <Grid size={{ xs: 12, sm: 6 }} sx={{ display: 'flex' }}>
             <FormControl error={!!formErrors.room} fullWidth>

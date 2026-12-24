@@ -80,6 +80,7 @@ export default function OverviewPage() {
                       <ToggleButton value="1m">1M</ToggleButton>
                       <ToggleButton value="1w">1W</ToggleButton>
                       <ToggleButton value="1d">1D</ToggleButton>
+                      <ToggleButton value="live">LIVE</ToggleButton>
                     </ToggleButtonGroup>
                   </Box>
                 </Grid>
