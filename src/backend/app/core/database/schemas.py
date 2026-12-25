@@ -10,6 +10,7 @@ from typing import Optional
 from pydantic import BaseModel, Field, ConfigDict, field_serializer
 from enum import Enum
 from datetime import datetime, timezone
+from app.core.database.models import utcnow
 
 
 #################################################################################################################
@@ -69,8 +70,8 @@ class DeviceOutDTO(BaseModel):
     inputs: list[DeviceInput] | None                        # list of device inputs (sensors)
     outputs: list[DeviceOutput] | None                      # list of device outputs (actuators)
     room_id: int | None                                     # room that the device is in 
-    created_at: object                                      # datetime the device was first connected
-    last_updated: object                                    # datetime the device was last connected
+    created_at: datetime = Field(default_factory=utcnow)                                      # datetime the device was first connected
+    last_updated: datetime = Field(default_factory=utcnow)                                    # datetime the device was last connected
     is_active: bool                                         # if the device is currently connected 
 
 
@@ -185,10 +186,10 @@ class RuleDTO(BaseModel):
     """Schema for creating a rule."""
     model_config = ConfigDict(from_attributes=True)                 # Allows building the DTO from the base model
 
-    id: int | None
+    id: int | None = Field(default=None)
     name: str = Field(min_length=1, max_length=100)                 # name of the rule
-    description: str | None = Field(max_length=300)   # description
-    label: str | None = Field(max_length=300)         # a label for notification/alerts if rule condition met
+    description: str | None = Field(max_length=300)                 # description
+    label: str | None = Field(max_length=300)                       # a label for notification/alerts if rule condition met
 
     device_ids: list[str] | None = Field(default_factory=list)      # list of device ids that trigger the rule
     metric: str = Field()                                           # the metric to track (e.g. temperature, humidity) 
@@ -200,7 +201,7 @@ class RuleDTO(BaseModel):
     severity: str | None = Field(default="low")                     # level of severity
     actions: list[RuleAction]                                       # list of actions to undertake
 
-    created_at: object
+    created_at: datetime = Field(default_factory=utcnow) #object | None = Field(default=None)
 
 
 
@@ -211,12 +212,12 @@ class NotificationDTO(BaseModel):
     """Notification schema"""
     model_config = ConfigDict(from_attributes=True)                 # Allows building the DTO from the base model
 
-    id: int | None
+    id: int | None = Field(default=None)
 
     message: str = Field(min_length=1, max_length=300)              # the notification message
 
     context_id: int | None = Field()                                # id of the sender/trigger
-    context_type: int | None = Field()                              # type of the sender/trigger (e.g. device, rule, room, etc)
+    context_type: str | None = Field()                              # type of the sender/trigger (e.g. device, rule, room, etc)
 
-    created_at: object                                              # time created
-    read_at: object                                                 # None if not read
+    created_at: datetime = Field(default_factory=utcnow)            # time created
+    read_at: datetime | None = None                                                 # None if not read

@@ -4,6 +4,7 @@
 
 import asyncio
 from typing import Optional
+import json
 
 
 class UIService:
@@ -12,13 +13,14 @@ class UIService:
         self.clients: list[asyncio.Queue] = set()
 
 
-    async def broadcast_sse(self, message: str):
+    async def broadcast_sse(self, event: str, message: str):
         """ broadcast a server-sent event to all UI clients """
+
         for client in self.clients:
             if client.full():
                 client.get_nowait()
-            await client.put(message)
-        return {"status": "broadcasted", "message": message}
+            await client.put((event, message))
+        return {"status": "broadcasted", "event": event, "message": message}
 
 
 

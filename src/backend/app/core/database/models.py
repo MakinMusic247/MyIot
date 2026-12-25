@@ -78,7 +78,7 @@ class Rule(Base):
     description: Mapped[Optional[str]] = mapped_column(String(300))
     label: Mapped[Optional[str]] = mapped_column(String(300))
     
-    device_ids: Mapped[Optional[str]] = mapped_column(default=list)
+    device_ids: Mapped[List[str]] = mapped_column(JSON, default=list)
     metric: Mapped[str] = mapped_column()
     operator: Mapped[str] = mapped_column()
     threshold: Mapped[int] = mapped_column()

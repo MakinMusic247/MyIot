@@ -25,9 +25,7 @@ class RuleService:
 
         with self._session_factory() as db:
             # Create the rule model object
-            rule = Rule(
-                name=rule_dto.name,
-            )
+            rule = Rule(**rule_dto.model_dump())
 
             db.add(rule)          # Stage for INSERT
             db.commit()           # Execute INSERT

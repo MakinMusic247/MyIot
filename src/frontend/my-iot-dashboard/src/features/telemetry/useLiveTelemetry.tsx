@@ -10,6 +10,7 @@ import { ToastContainer, toast } from 'react-toastify';
 import { API_BASE } from "../../api/config";
 
 import useNotifications from "../../templates/dashboard/hooks/useNotifications/useNotifications";
+import { Notification } from "../../data/notification";
 
 
 /* A single sample of telemetry */
@@ -112,10 +113,11 @@ export default function useLiveTelemetry(): Telemetry {
       console.log("Error occurred while connecting.");
     };
 
-    eventSource.onmessage = (event) => {
-
+    // Telemetry event listener
+    eventSource.addEventListener('telemetry', (e) => {
+      // const incoming = JSON.parse((e as MessageEvent).data) as TelemetryMessage;
       try {
-        const incoming: TelemetryMessage = JSON.parse(event.data);
+        const incoming: TelemetryMessage = JSON.parse((e as MessageEvent).data) as TelemetryMessage;
         console.log("Received incoming message:", incoming);
 
         // package data in record
@@ -124,14 +126,47 @@ export default function useLiveTelemetry(): Telemetry {
           [incoming.device_id]: [...(prevData[incoming.device_id] ?? []), ...incoming.data].slice(-MAX_SAMPLES), // append to exist device_id or add new. Ensure samples < MAX_SAMPLES
         }));
 
-        // notifications.show("new data", {
-        //   severity: 'success',
-        //   autoHideDuration: 1000,
-        // });
+
       } catch {
         console.log("Something went wrong while receiving data");
       }
-    };
+
+    });
+
+
+    // Notifications event listener
+    eventSource.addEventListener('notification', (e) => {
+      try {
+        const notification = JSON.parse((e as MessageEvent).data) as Notification;
+        console.log(notification)
+        notifications.show(notification.message, {
+          severity: 'success',
+          autoHideDuration: 1000,
+        });
+      } catch (error) {
+        console.log("Something went wrong while receiving data");
+      }
+    });
+
+    // eventSource.onmessage = (event) => {
+    //   try {
+    //     const incoming: TelemetryMessage = JSON.parse(event.data);
+    //     console.log("Received incoming message:", incoming);
+
+    //     // package data in record
+    //     setTelemetry((prevData) => ({
+    //       ...prevData,
+    //       [incoming.device_id]: [...(prevData[incoming.device_id] ?? []), ...incoming.data].slice(-MAX_SAMPLES), // append to exist device_id or add new. Ensure samples < MAX_SAMPLES
+    //     }));
+
+    //     // notifications.show("new data", {
+    //     //   severity: 'success',
+    //     //   autoHideDuration: 1000,
+    //     // });
+    //   } catch {
+    //     console.log("Something went wrong while receiving data");
+    //   }
+    // };
 
     return () => {
       eventSource.close();
@@ -145,11 +180,11 @@ export default function useLiveTelemetry(): Telemetry {
 
 
 function telemetryDataToTelemetry(data: TelemetryData[]): Telemetry {
-    const telemetry: Telemetry = {}
+  const telemetry: Telemetry = {}
 
-    for(const { device_id, ...sample } of data) {
-      (telemetry[device_id] ??= []).push(sample);
-    }
+  for (const { device_id, ...sample } of data) {
+    (telemetry[device_id] ??= []).push(sample);
+  }
 
-    return telemetry;
+  return telemetry;
 }
